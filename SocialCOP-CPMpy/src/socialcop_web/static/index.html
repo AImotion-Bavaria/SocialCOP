@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OSIRIS-X – Faire Entwicklungsressourcen</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/workspace.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="mark">OX</span><div><strong>OSIRIS-X</strong><small>Explainable Resource Sharing</small></div></div>
+    <div class="header-actions"><label>Ansicht <select id="role"><option>Ressourcenverantwortliche</option><option>Projektleitung</option><option>Teamleitung</option></select></label><span class="prototype">BMW · THI · DRIVE Demonstrator</span></div>
+  </header>
+  <nav class="workspace-nav" aria-label="Arbeitsbereiche"><a href="#setup">01 Szenario</a><a href="#constraintEditor" id="navRules">02 Regeln</a><a href="#planning">03 Zeitplanung</a><a href="#result">04 Plan &amp; Analyse</a><span class="connection" id="connectionStatus" role="status">Ollama wird gepr&#252;ft</span><button id="refreshConnection" class="ghost" aria-label="Ollama-Verbindung erneut pr&#252;fen">Pr&#252;fen</button></nav>
+  <main>
+    <section class="hero simple-hero">
+      <div><p class="eyebrow">SOCIALCOP / LOKALER PLANUNGSRAUM</p><h1>Ressourcen planen.<br><em>Entscheidungen verstehen.</em></h1></div>
+      <p>Ein gemeinsamer Plan f&#252;r konkurrierende Projekte. Formuliere Regeln, vergleiche Fairnessziele und pr&#252;fe Alternativen direkt am Modell.</p>
+    </section>
+    <div class="workspace-summary" id="workspaceSummary" aria-live="polite"></div>
+    <div id="planNotice" class="plan-notice hidden" role="status"></div>
+
+    <section class="howto" aria-label="Kurzanleitung">
+      <div><b>1</b><span><strong>Bedarfe modellieren</strong><small>Projekte, Plattformen, Kompatibilität</small></span></div>
+      <div><b>2</b><span><strong>Zeitlich einordnen</strong><small>Planungshorizont und Meilensteine</small></span></div>
+      <div><b>3</b><span><strong>Fairness prüfen</strong><small>Trade-offs, MUS, MCS und Gegenwelten</small></span></div>
+    </section>
+
+    <section id="setup" class="panel editor main-editor">
+      <div class="step"><span>01</span><div><h2>Projekte und Absicherungsplattformen</h2><p>Bewerte die Eignung jeder Plattform von <b>1</b> bis <b>10</b>. Eine <b>0</b> markiert eine technische Inkompatibilität.</p></div></div>
+      <div class="domain-types"><span>🚗 Entwicklungsfahrzeug</span><span>⚙ Prüfstand</span><span>▣ Testumgebung</span></div>
+      <div class="plain-help"><b>Synthetisches Szenario:</b> Die Beispieldaten demonstrieren konkurrierende Projektbedarfe ohne interne BMW-Daten. Kapazität bezeichnet die gleichzeitig verfügbaren Instanzen.</div>
+      <div class="toolbar"><button id="addPerson" class="secondary">+ Projekt hinzufügen</button><button id="addResource" class="secondary">+ Plattform hinzufügen</button><button id="addConstraint" class="secondary" aria-expanded="false" aria-controls="constraintEditor">+ Regel hinzuf&#252;gen</button><button id="loadConflict" class="ghost">Konfliktszenario laden</button></div>
+      <section id="constraintEditor" class="llm-panel hidden" aria-labelledby="constraintTitle">
+        <div class="composer-heading"><div><span class="result-step">REGELASSISTENT</span><h3 id="constraintTitle">Beschreibe, was gelten soll.</h3></div><span id="ruleStageLabel" class="pill">Entwurf</span></div>
+        <ol class="rule-steps" aria-label="Fortschritt"><li data-rule-step="draft">1 Eingabe</li><li data-rule-step="checking">2 Verstehen</li><li data-rule-step="proposal">3 Pr&#252;fen</li><li data-rule-step="active">4 Aktiv</li></ol>
+        <div id="constraintExamples" class="prompt-chips"></div>
+        <p>Kombiniere Bedingungen f&#252;r Projekte, Plattformen und Wochen: wenn/dann, und/oder, Reihenfolgen, Anzahlen oder Mindestbewertungen. CPMpy pr&#252;ft das angepasste Modell.</p>
+        <div class="llm-input"><textarea id="constraintQuestion" rows="3" aria-label="Neue Regel" placeholder="Zum Beispiel: Wenn DigitalCar den Pr&#252;fstand in KW 12 nutzt, muss Battery Validation vorher stattfinden."></textarea><button id="checkConstraint" class="secondary">Regel pr&#252;fen</button></div>
+        <div id="constraintAnswer" class="llm-answer hidden" role="status"></div>
+      </section>
+      <div id="customRules"></div>
+      <div id="matrixWrap" class="matrix-wrap"></div>
+      <div class="scale"><span>0 – technisch inkompatibel</span><span>5 – nutzbar</span><span>10 – ideal für Testziel/Meilenstein</span></div>
+    </section>
+
+    <section id="planning" class="panel time-panel">
+      <div class="step"><span>02</span><div><h2>Zeitliche Planung</h2><p>Jedes Projekt erhält die Plattform in genau einer Kalenderwoche vor seinem Meilenstein.</p></div></div>
+      <div class="time-settings">
+        <label><span>Beginn des Planungshorizonts</span><input id="planningStart" type="date" value="2027-03-01"></label>
+        <label><span>Anzahl Kalenderwochen</span><input id="planningWeeks" type="number" min="1" max="12" value="4"></label>
+      </div>
+      <div class="temporal-grid">
+        <div><h3>Projekt-Meilensteine</h3><p>Bis wann muss der Test abgeschlossen sein?</p><div id="deadlineEditor"></div></div>
+        <div><h3>Plattform-Verfügbarkeit</h3><p>In welchen Wochen steht die Ressource bereit?</p><div id="availabilityEditor"></div></div>
+      </div>
+    </section>
+
+    <section class="panel fairness-panel">
+      <div class="step"><span>03</span><div><h2>Fairness–Effizienz-Trade-off</h2><p>Wähle ein Ziel. Nach der Berechnung werden alle Konzepte vergleichend dargestellt.</p></div></div>
+      <div class="objective-grid understandable">
+        <label><input type="radio" name="objective" value="utilitarian" checked><span><b>Maximale Ressourceneffizienz</b><small>Maximiert die Eignung über alle Projekte (Utilitarian Score).</small></span></label>
+        <label><input type="radio" name="objective" value="rawls"><span><b>Schwächstes Projekt schützen</b><small>Maximiert die niedrigste Projekteignung (Rawls Score).</small></span></label>
+        <label><input type="radio" name="objective" value="leximin"><span><b>Benachteiligte nacheinander stärken</b><small>Verbessert lexikografisch erst das schwächste Projekt (Leximin).</small></span></label>
+        <label><input type="radio" name="objective" value="nash"><span><b>Ausgewogener Kompromiss</b><small>Verbindet hohe Eignung und Gleichverteilung (Nash-Wohlfahrt).</small></span></label>
+      </div>
+      <details class="advanced">
+        <summary>Zusätzliche Fairnessregeln (optional)</summary>
+        <div class="toggles">
+          <label class="toggle"><input id="envyFree" type="checkbox"><i></i><span><b>Neidfreiheit als harte Regel</b><small>Kein Projekt bevorzugt die Plattform eines anderen Projekts.</small></span></label>
+          <label class="range"><span><b>Mindesteignung je Projekt</b><output id="minimumValue">0</output></span><input id="minimum" type="range" min="0" max="10" value="0"><small>Constraint zur Laufzeit ändern; 0 deaktiviert die Regel.</small></label>
+        </div>
+      </details>
+    </section>
+
+    <section class="action-panel">
+      <div><b>Szenario berechnen und vergleichen</b><span>CPMpy prüft harte Constraints; SocialCOP bewertet Fairness; MUS/MCS/CFE erklären Konflikte.</span></div>
+      <button id="solve" class="solve"><span>Allokation berechnen</span><span class="arrow">→</span></button>
+    </section>
+
+    <section class="panel adaptation-panel" aria-labelledby="adaptationTitle">
+      <div class="step"><span>04</span><div><h2 id="adaptationTitle">Bestehendes Modell anpassen</h2><p>Ändere oben Präferenzen, Fairnessziele oder Regeln. Vergleiche den Entwurf mit dem letzten erfolgreichen Modellstand, bevor du ihn übernimmst.</p></div></div>
+      <div class="toolbar"><button id="previewAdaptation" class="secondary">Änderungen prüfen</button><label>Modellstand <select id="modelRevision" aria-label="Gespeicherter Modellstand"></select></label><button id="restoreRevision" class="ghost">Stand wiederherstellen</button></div>
+      <p class="plain-help" id="revisionStatus">Nach der ersten erfolgreichen Berechnung ist der Vergleich verfügbar. Die letzten 20 erfolgreichen Stände bleiben für diese Sitzung erhalten.</p>
+      <div id="adaptationAnswer" class="llm-answer hidden" role="status"></div>
+    </section>
+    <section id="result" class="result hidden" aria-live="polite"></section>
+  </main>
+  <footer><span>OSIRIS-X · SocialCOP × CPMpy</span><span>Lokaler Open-Source-Forschungsprototyp · keine BMW-Produktivdaten</span></footer>
+  <script src="/app.js"></script>
+</body>
+</html>

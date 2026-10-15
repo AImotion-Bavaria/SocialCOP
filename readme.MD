@@ -23,6 +23,11 @@
   </p>
 </div>
 
+> **CPMpy web prototype:** An independent CPMpy implementation and interactive
+> fairness demonstrator are available in
+> [`SocialCOP-CPMpy`](SocialCOP-CPMpy/README.md). The original MiniZinc code in
+> this repository remains unchanged.
+
 
 
 <!-- TABLE OF CONTENTS -->

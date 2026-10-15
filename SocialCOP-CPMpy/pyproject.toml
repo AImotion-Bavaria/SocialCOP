@@ -12,6 +12,9 @@ dependencies = ["cpmpy>=0.9.24"]
 [project.optional-dependencies]
 test = ["pytest>=8"]
 
+[project.scripts]
+socialcop-web = "socialcop_web.server:main"
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["test"]
