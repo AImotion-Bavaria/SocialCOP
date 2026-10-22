@@ -1,0 +1,13 @@
+id,family,domain,split,method,expectation,outcome,success,raw_outcome,raw_success,seconds,llm_calls,intrinsic_equivalent,contextual_equivalent
+testing.before.0,before,testing,development,direct,translate,correct,True,correct,True,13.1877,1,True,True
+testing.before.0,before,testing,development,structured,translate,correct,True,correct,True,0.0236,0,True,True
+testing.before.0,before,testing,development,decomposed,translate,correct,True,correct,True,0.0361,0,True,True
+testing.before.0,before,testing,development,dialogue,translate,correct,True,correct,True,0.0305,0,True,True
+testing.implication.0,implication,testing,candidate_test,direct,translate,invalid_output,False,invalid_output,False,0.9431,1,,
+testing.implication.0,implication,testing,candidate_test,structured,translate,correct,True,correct,True,1.4759,1,True,True
+testing.implication.0,implication,testing,candidate_test,decomposed,translate,validation_fallback,False,needs_clarification,False,1.4381,1,,
+testing.implication.0,implication,testing,candidate_test,dialogue,translate,validation_fallback,False,needs_clarification,False,1.0386,1,,
+testing.ambiguous_scope.0,ambiguous_scope,testing,candidate_test,direct,clarify,invalid_output,False,invalid_output,False,1.7495,1,,
+testing.ambiguous_scope.0,ambiguous_scope,testing,candidate_test,structured,clarify,unchecked_ambiguity,False,unchecked_ambiguity,False,1.4634,1,True,True
+testing.ambiguous_scope.0,ambiguous_scope,testing,candidate_test,decomposed,clarify,needs_clarification,False,needs_clarification,False,0.0002,0,,
+testing.ambiguous_scope.0,ambiguous_scope,testing,candidate_test,dialogue,clarify,correct,True,correct,True,3.4541,2,True,True

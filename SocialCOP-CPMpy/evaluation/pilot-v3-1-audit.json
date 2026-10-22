@@ -1,0 +1,11 @@
+{
+  "checked_utc": "2026-10-15T06:13:36.823510+00:00",
+  "observations": 360,
+  "model_digest_at_end": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+  "same_digest_as_start": true,
+  "source_archive_verified": true,
+  "dataset_verified": true,
+  "current_source_differences": [
+    "temporal_input.py"
+  ]
+}

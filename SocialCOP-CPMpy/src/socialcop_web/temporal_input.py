@@ -1,9 +1,17 @@
 """Exact parsing of explicitly stated week comparisons; no fuzzy name replacement."""
 import re
+from .input_values import matching_names
 
 
 def week_comparison(question, scenario, history=()):
     text = " ".join(question.split()).strip().rstrip(".! ")
+    alternative = re.fullmatch(r'(.+?)\s+findet\s+(vor|nach)\s+(.+?)\s+statt', text, re.I)
+    if alternative:
+        text = f'{alternative[1]} muss {alternative[2]} {alternative[3]} stattfinden'
+    alternative = re.fullmatch(r'(.+?)\s+muss\s+(früher|frueher|später|spaeter)\s+als\s+(.+?)\s+stattfinden', text, re.I)
+    if alternative:
+        direction = 'vor' if alternative[2].casefold() in {'früher', 'frueher'} else 'nach'
+        text = f'{alternative[1]} muss {direction} {alternative[3]} stattfinden'
     match = re.fullmatch(
         r"(?:die\s+)?(?:planungswoche|woche)\s+von\s+(.+?)\s+muss\s+"
         r"(kleiner(?:\s+oder\s+gleich)?|gr(?:ö|oe)(?:ß|ss)er(?:\s+oder\s+gleich)?)\s+"
@@ -43,7 +51,7 @@ def week_comparison(question, scenario, history=()):
     resolved = []
     for name in (left, right):
         name = name.strip(' "„“')
-        candidates = [n for n in names if n.casefold() == name.casefold()]
+        candidates = matching_names(name, names)
         followup = f'Welches vorhandene Projekt meinst du mit "{name}"?'
         if len(candidates) != 1:
             answers = [entry["answer"].strip() for entry in history if entry["question"].casefold() == followup.casefold()]

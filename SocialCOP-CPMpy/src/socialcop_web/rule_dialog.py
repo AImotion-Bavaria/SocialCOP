@@ -13,6 +13,8 @@ from .llm import configuration
 from .temporal_input import clarified_week_comparison
 from .input_guard import input_clarification
 from .count_input import platform_count
+from .calendar_input import calendar_constraint
+from .utility_input import utility_constraint
 
 
 PROMPT = """Zerlege eine Regel in kleine, eindeutige Teilbedingungen. Erzeuge KEINEN
@@ -155,7 +157,7 @@ def decompose(question, scenario, history=None, *, deterministic=True):
             clarification = input_clarification(question, scenario)
     if clarification:
         return {"parts": [], "structure": None, "clarification": clarification, "options": []}
-    comparison = platform_count(question, scenario, history) if deterministic else None
+    comparison = (utility_constraint(question, scenario, history) or calendar_constraint(question, scenario, history) or platform_count(question, scenario, history)) if deterministic else None
     if comparison is None and deterministic:
         comparison = clarified_week_comparison(question, scenario, history)
     if comparison is not None:

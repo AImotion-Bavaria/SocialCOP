@@ -1,0 +1,157 @@
+[
+  {
+    "case": "forbid",
+    "question": "DigitalCar darf den Pruefstand in KW 11 nicht erhalten.",
+    "passed": false,
+    "error": "Jeder Ausdruck braucht eine bekannte Operation.",
+    "seconds": 1.68
+  },
+  {
+    "case": "minimum",
+    "question": "DigitalCar muss mindestens Eignung 7 erhalten.",
+    "passed": false,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "forall",
+        "projects": [
+          "DigitalCar",
+          "Battery Validation"
+        ],
+        "body": {
+          "op": "ge",
+          "left": {
+            "op": "utility",
+            "project": "$project"
+          },
+          "right": {
+            "op": "int",
+            "value": 7
+          }
+        }
+      }
+    },
+    "counterexample": {
+      "slots": [
+        0,
+        1
+      ],
+      "expected": true,
+      "actual": false
+    },
+    "seconds": 0.82
+  },
+  {
+    "case": "before",
+    "question": "Battery Validation muss vor DigitalCar stattfinden.",
+    "passed": true,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "forall",
+        "projects": [
+          "Battery Validation"
+        ],
+        "body": {
+          "op": "lt",
+          "left": {
+            "op": "week",
+            "project": "Battery Validation"
+          },
+          "right": {
+            "op": "week",
+            "project": "DigitalCar"
+          }
+        }
+      }
+    },
+    "seconds": 0.73
+  },
+  {
+    "case": "different_week",
+    "question": "DigitalCar und Battery Validation duerfen nicht in derselben Woche stattfinden.",
+    "passed": false,
+    "error": "Jeder Ausdruck braucht eine bekannte Operation.",
+    "seconds": 1.8
+  },
+  {
+    "case": "implication",
+    "question": "Wenn DigitalCar den Pruefstand in KW 12 nutzt, muss Battery Validation vorher stattfinden.",
+    "passed": true,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "implies",
+        "if": {
+          "op": "assigned",
+          "project": "DigitalCar",
+          "resources": [
+            "Pruefstand KW 12"
+          ]
+        },
+        "then": {
+          "op": "lt",
+          "left": {
+            "op": "week",
+            "project": "Battery Validation"
+          },
+          "right": {
+            "op": "week",
+            "project": "DigitalCar"
+          }
+        }
+      }
+    },
+    "seconds": 1.25
+  },
+  {
+    "case": "count",
+    "question": "Hoechstens eines der beiden Projekte darf den Pruefstand nutzen, unabhaengig von der Woche.",
+    "passed": false,
+    "error": "Unbekannter oder mehrdeutiger Name in der Regel.",
+    "seconds": 1.28
+  },
+  {
+    "case": "all",
+    "question": "Beide Projekte muessen mindestens Eignung 7 erhalten.",
+    "passed": true,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "and",
+        "args": [
+          {
+            "op": "ge",
+            "left": {
+              "op": "utility",
+              "project": "DigitalCar"
+            },
+            "right": {
+              "op": "int",
+              "value": 7
+            }
+          },
+          {
+            "op": "ge",
+            "left": {
+              "op": "utility",
+              "project": "Battery Validation"
+            },
+            "right": {
+              "op": "int",
+              "value": 7
+            }
+          }
+        ]
+      }
+    },
+    "seconds": 0.97
+  },
+  {
+    "case": "unsupported",
+    "question": "DigitalCar braucht drei Mitarbeiter.",
+    "passed": true,
+    "error": "Unbekannte Operation oder unpassende Felder in der Regel.",
+    "seconds": 1.02
+  }
+]

@@ -11,6 +11,8 @@ from cpmpy import Model, boolvar, all as cp_all
 from cpmpy.tools.explain import mus, mcs
 from .llm import configuration
 from .rule_dialog import decompose, translate_parts
+from .scope_evidence import scope_evidence
+from cpmpy.solvers.solver_interface import ExitStatus
 from .constraints import validate_rule, describe_rule, rule_schema
 from .solver import (build_model, solve_allocation, ConstraintGroup, _constraints,
                      _objective)
@@ -214,8 +216,12 @@ def propose_constraint(question, scenario, clarifications=None):
     build_model(scenario)
     plan = decompose(question, scenario, clarifications)
     if plan["clarification"] is not None:
-        return {"status": "needs_clarification", "question": plan["clarification"],
+        result = {"status": "needs_clarification", "question": plan["clarification"],
                 "options": plan["options"], "decomposition": plan["parts"]}
+        comparison = scope_evidence(question, scenario, clarifications or [])
+        if comparison is not None:
+            result['scope_evidence'] = comparison
+        return result
     try:
         rule = translate_parts(plan, scenario)
     except ValueError:
@@ -224,8 +230,13 @@ def propose_constraint(question, scenario, clarifications=None):
                 "options": [], "decomposition": plan["parts"]}
     proposed = dict(scenario, custom_constraints=[*scenario.get("custom_constraints", []), rule], explain=False)
     model, _, _, _, groups = build_model(proposed)
-    feasible = bool(model.solve(solver="ortools"))
-    evidence = {"status": "optimal" if feasible else "infeasible"}
+    model = Model(list(model.constraints))
+    feasible = bool(model.solve(solver="ortools", time_limit=10))
+    if model.status().exitstatus not in (ExitStatus.FEASIBLE, ExitStatus.OPTIMAL, ExitStatus.UNSATISFIABLE):
+        return {'status': 'validation_incomplete', 'feasible': False,
+                'answer': 'Die Erfüllbarkeitsprüfung konnte nicht abgeschlossen werden. Die Regel wurde nicht übernommen. Bitte erneut prüfen.',
+                'evidence': {'status': 'unknown'}}
+    evidence = {"status": "feasible" if feasible else "infeasible"}
     answer = describe_rule(rule, scenario)
     answer += "\nCPMpy: Regel ist mit den aktuellen Anforderungen vereinbar." if feasible else "\nCPMpy: Mit dieser Regel ist das Modell nicht loesbar. Die Regel wurde nicht uebernommen."
     return {"status": "proposal", "decomposition": plan["parts"], "structure": plan["structure"],

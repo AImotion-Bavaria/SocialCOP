@@ -30,6 +30,20 @@ def _validate(payload: dict[str, Any]) -> None:
     if len(participants) > 50 or len(resources) > 500:
         raise ValueError("Der Prototyp unterstützt höchstens 50 Projekte und 500 Ressourcen-Zeitfenster.")
     resource_count = len(resources)
+    groups = payload.get('project_groups', [])
+    names = [p.get('name') for p in participants]
+    if not isinstance(groups, list) or len(groups) > 50:
+        raise ValueError('Höchstens 50 Projektgruppen sind erlaubt.')
+    seen = set()
+    for group in groups:
+        if not isinstance(group, dict) or set(group) != {'name', 'projects'}:
+            raise ValueError('Eine Projektgruppe braucht name und projects.')
+        name, members = group['name'], group['projects']
+        if not isinstance(name, str) or not 1 <= len(name.strip()) <= 100 or name.casefold() in seen:
+            raise ValueError('Projektgruppen brauchen eindeutige Namen mit 1 bis 100 Zeichen.')
+        seen.add(name.casefold())
+        if not isinstance(members, list) or any(not isinstance(member, str) or names.count(member) != 1 for member in members) or len(set(members)) != len(members):
+            raise ValueError('Eine Gruppe darf nur eindeutige vorhandene Projekte enthalten.')
     for resource in resources:
         if not str(resource.get("name", "")).strip():
             raise ValueError("Jede Ressource benötigt einen Namen.")

@@ -1,4 +1,5 @@
 const state = {
+  projectGroups: [],
   participants: [
     { name: "DigitalCar", preferences: [10, 6, 0], deadline: 1 },
     { name: "Battery Validation", preferences: [4, 10, 7], deadline: 3 },
@@ -29,6 +30,7 @@ const esc = value => String(value).replace(/[&<>'"]/g, char => ({
 })[char]);
 
 function render() {
+  renderProjectGroups();
   const resourceHeaders = state.resources.map((resource, index) => `
     <th>
       <label class="field-label">Absicherungsplattform</label>
@@ -99,12 +101,103 @@ function ratingWord(value) {
   return "sehr gut";
 }
 
-function bindInputs() {
-  document.querySelectorAll("[data-pname]").forEach(element => element.oninput = () => {
-    state.participants[+element.dataset.pname].name = element.value;
+function mapRuleNames(value, projects, slots, key = "") {
+  if (Array.isArray(value)) return value.map(item => mapRuleNames(item, projects, slots, key));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([field, item]) => [field, mapRuleNames(item, projects, slots, field)]));
+  if (["project", "participant", "projects"].includes(key)) return projects.has(value) ? projects.get(value) : value;
+  if (key === "resources") return slots.has(value) ? slots.get(value) : value;
+  return value;
+}
+
+function renameEntity(kind, index, rawName) {
+  const items = kind === "project" ? state.participants : state.resources;
+  const name = rawName.trim();
+  if (!name || name.length > 100 || items.some((item, i) => i !== index && item.name.toLowerCase() === name.toLowerCase())) {
+    render();
+    setPlanNotice("Bitte einen eindeutigen Namen mit 1 bis 100 Zeichen eingeben.");
+    return false;
+  }
+  const old = items[index].name;
+  const before = buildPayload("utilitarian", false).resources;
+  items[index].name = name;
+  const after = buildPayload("utilitarian", false).resources;
+  const projects = new Map(kind === "project" ? [[old, name]] : []);
+  const slots = new Map(before.map((slot, i) => [slot.name, after[i].name]));
+  state.customConstraints = state.customConstraints.map(rule => mapRuleNames(rule, projects, slots));
+  state.constraintDescriptions = {};
+  if (kind === "project") {
+    state.projectGroups.forEach(group => group.projects = group.projects.map(member => member === old ? name : member));
+    if (Object.hasOwn(state.locks, old)) {
+      const lock = state.locks[old];
+      delete state.locks[old];
+      Object.defineProperty(state.locks, name, {value: lock, enumerable: true, writable: true, configurable: true});
+    }
+  }
+  render();
+  renderCustomRules();
+  return true;
+}
+
+function removeEntity(kind, index) {
+  const items = kind === "project" ? state.participants : state.resources;
+  if (items.length <= 1) return false;
+  const name = items[index].name;
+  const projects = new Map(kind === "project" ? [[name, null]] : []);
+  const slots = new Map(buildPayload("utilitarian", false).resources.filter(slot => kind === "platform" && slot.platform === name).map(slot => [slot.name, null]));
+  if (state.customConstraints.some(rule => JSON.stringify(mapRuleNames(rule, projects, slots)) !== JSON.stringify(rule))) {
+    setPlanNotice("Diese Auswahl wird von aktiven Regeln verwendet. Bitte die betroffenen Regeln zuerst anpassen oder entfernen.");
+    return false;
+  }
+  items.splice(index, 1);
+  if (kind === "project") {
+    delete state.locks[name];
+    state.projectGroups.forEach(group => group.projects = group.projects.filter(member => member !== name));
+  } else {
+    state.participants.forEach(project => project.preferences.splice(index, 1));
+    for (const [project, lock] of Object.entries(state.locks)) {
+      if (lock.resourceIndex === index) delete state.locks[project];
+      else if (lock.resourceIndex > index) lock.resourceIndex--;
+    }
+  }
+  render();
+  setPlanNotice("Szenario geändert. Betroffene Fixierungen wurden entfernt; bitte neu berechnen.");
+  return true;
+}
+
+function renderProjectGroups() {
+  const host = $("#projectGroups");
+  if (!host) return;
+  host.innerHTML = state.projectGroups.map((group, index) => `<fieldset><legend>Projektgruppe ${index + 1}</legend><label>Name <input data-group-name="${index}" value="${esc(group.name)}"></label><button class="ghost" data-group-remove="${index}">Gruppe entfernen</button><div>${state.participants.map(project => `<label><input type="checkbox" data-group-member="${index}" data-project="${esc(project.name)}" ${group.projects.includes(project.name) ? "checked" : ""}>${esc(project.name)}</label>`).join(" ")}</div></fieldset>`).join("");
+  host.querySelectorAll("[data-group-name]").forEach(input => input.onchange = () => {
+    const name = input.value.trim(), index = +input.dataset.groupName;
+    if (!name || name.length > 100 || state.projectGroups.some((group, i) => i !== index && group.name.toLowerCase() === name.toLowerCase())) {
+      setPlanNotice("Gruppennamen müssen eindeutig sein und 1 bis 100 Zeichen enthalten.");
+    } else state.projectGroups[index].name = name;
+    renderProjectGroups();
   });
-  document.querySelectorAll("[data-rname]").forEach(element => element.oninput = () => {
-    state.resources[+element.dataset.rname].name = element.value;
+  host.querySelectorAll("[data-group-member]").forEach(input => input.onchange = () => {
+    const group = state.projectGroups[+input.dataset.groupMember];
+    group.projects = group.projects.filter(name => name !== input.dataset.project);
+    if (input.checked) group.projects.push(input.dataset.project);
+  });
+  host.querySelectorAll("[data-group-remove]").forEach(button => button.onclick = () => {
+    state.projectGroups.splice(+button.dataset.groupRemove, 1);
+    renderProjectGroups();
+  });
+}
+
+function uniqueEntityName(prefix, items) {
+  let number = 1;
+  while (items.some(item => item.name.toLowerCase() === `${prefix} ${number}`.toLowerCase())) number++;
+  return `${prefix} ${number}`;
+}
+
+function bindInputs() {
+  document.querySelectorAll("[data-pname]").forEach(element => element.onchange = () => {
+    renameEntity("project", +element.dataset.pname, element.value);
+  });
+  document.querySelectorAll("[data-rname]").forEach(element => element.onchange = () => {
+    renameEntity("platform", +element.dataset.rname, element.value);
   });
   document.querySelectorAll("[data-cap]").forEach(element => element.oninput = () => {
     element.value = Math.max(0, Math.min(1, Math.trunc(+element.value)));
@@ -117,30 +210,30 @@ function bindInputs() {
   });
   document.querySelectorAll("[data-rmperson]").forEach(element => element.onclick = () => {
     if (state.participants.length > 1) {
-      state.participants.splice(+element.dataset.rmperson, 1);
-      render();
+      removeEntity("project", +element.dataset.rmperson);
     }
   });
   document.querySelectorAll("[data-rmres]").forEach(element => element.onclick = () => {
     if (state.resources.length > 1) {
-      const index = +element.dataset.rmres;
-      state.resources.splice(index, 1);
-      state.participants.forEach(person => person.preferences.splice(index, 1));
-      render();
+      removeEntity("platform", +element.dataset.rmres);
     }
   });
 }
 
 $("#addPerson").onclick = () => {
-  state.participants.push({ name: `Projekt ${state.participants.length + 1}`, preferences: state.resources.map(() => 5), deadline: state.planningWeeks - 1 });
+  state.participants.push({ name: uniqueEntityName("Projekt", state.participants), preferences: state.resources.map(() => 5), deadline: state.planningWeeks - 1 });
   render();
 };
 $("#addResource").onclick = () => {
-  state.resources.push({ name: `Plattform ${state.resources.length + 1}`, capacity: 1, availableFrom: 0, availableTo: state.planningWeeks - 1 });
+  state.resources.push({ name: uniqueEntityName("Plattform", state.resources), capacity: 1, availableFrom: 0, availableTo: state.planningWeeks - 1 });
   state.participants.forEach(person => person.preferences.push(5));
   render();
 };
 $("#minimum").oninput = event => $("#minimumValue").value = event.target.value;
+if ($("#addGroup")) $("#addGroup").onclick = () => {
+  state.projectGroups.push({name: uniqueEntityName("Gruppe", state.projectGroups), projects: []});
+  renderProjectGroups();
+};
 $("#planningStart").onchange = event => { state.planningStart = event.target.value; renderTemporalEditors(); };
 $("#planningWeeks").onchange = event => {
   state.planningWeeks = Math.max(1, Math.min(12, +event.target.value));
@@ -149,6 +242,11 @@ $("#planningWeeks").onchange = event => {
   renderTemporalEditors();
 };
 $("#loadConflict").onclick = () => {
+  state.projectGroups = [];
+  state.locks = {};
+  state.customConstraints = [];
+  state.constraintDescriptions = {};
+  renderCustomRules();
   state.participants = [
     { name: "DigitalCar", preferences: [10], deadline: 0 },
     { name: "Battery Validation", preferences: [9], deadline: 0 },
@@ -190,7 +288,7 @@ function buildPayload(objective, explain = true) {
     resource: lock.resourceIndex * slots.length + lock.slotIndex
   })).filter(lock => lock.participant >= 0 && lock.resource >= 0 && lock.resource < resources.length);
   return {
-    participants, resources, objective,
+    participants, resources, objective, project_groups: structuredClone(state.projectGroups),
     envy_free: $("#envyFree").checked,
     minimum_utility: +$("#minimum").value,
     locks, explain, custom_constraints: structuredClone(state.customConstraints),
@@ -442,6 +540,20 @@ async function requestConstraint(context = null) {
     if (result.status === "needs_clarification") {
       setRuleStage("clarify");
       answer.innerHTML = `<p><b>Rueckfrage:</b> ${esc(result.question)}</p><p>Urspruengliche Regel: ${esc(question)}</p>`;
+      if (result.scope_evidence) {
+        const evidence = document.createElement("p");
+        evidence.textContent = result.scope_evidence.message;
+        answer.append(evidence);
+        if (result.scope_evidence.status === "distinguishable") {
+          const assignments = document.createElement("ul");
+          (result.scope_evidence.witness || []).forEach(item => {
+            const row = document.createElement("li");
+            row.textContent = `${item.project}: ${item.slot}`;
+            assignments.append(row);
+          });
+          answer.append(assignments);
+        }
+      }
       clarifications.forEach(entry => {
         const previous = document.createElement("p");
         previous.textContent = `${entry.question} ? ${entry.answer}`;
@@ -706,7 +818,7 @@ async function solveScenario(scrollToResult = true) {
 $("#solve").onclick = () => solveScenario(true);
 
 function editorSnapshot() {
-  return structuredClone({ participants: state.participants, resources: state.resources,
+  return structuredClone({ participants: state.participants, resources: state.resources, projectGroups: state.projectGroups,
     planningStart: state.planningStart, planningWeeks: state.planningWeeks,
     locks: state.locks, customConstraints: state.customConstraints,
     constraintDescriptions: state.constraintDescriptions,

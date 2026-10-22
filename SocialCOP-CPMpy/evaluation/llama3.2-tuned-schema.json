@@ -1,0 +1,161 @@
+[
+  {
+    "case": "forbid",
+    "question": "DigitalCar darf den Pruefstand in KW 11 nicht erhalten.",
+    "passed": true,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "not",
+        "arg": {
+          "op": "assigned",
+          "project": "DigitalCar",
+          "resources": [
+            "Pruefstand KW 11"
+          ]
+        }
+      }
+    },
+    "seconds": 2.12
+  },
+  {
+    "case": "minimum",
+    "question": "DigitalCar muss mindestens Eignung 7 erhalten.",
+    "passed": true,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "ge",
+        "left": {
+          "op": "utility",
+          "project": "DigitalCar"
+        },
+        "right": {
+          "op": "int",
+          "value": 7
+        }
+      }
+    },
+    "seconds": 1.24
+  },
+  {
+    "case": "before",
+    "question": "Battery Validation muss vor DigitalCar stattfinden.",
+    "passed": true,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "lt",
+        "left": {
+          "op": "week",
+          "project": "Battery Validation"
+        },
+        "right": {
+          "op": "week",
+          "project": "DigitalCar"
+        }
+      }
+    },
+    "seconds": 1.12
+  },
+  {
+    "case": "different_week",
+    "question": "DigitalCar und Battery Validation duerfen nicht in derselben Woche stattfinden.",
+    "passed": true,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "ne",
+        "left": {
+          "op": "week",
+          "project": "DigitalCar"
+        },
+        "right": {
+          "op": "week",
+          "project": "Battery Validation"
+        }
+      }
+    },
+    "seconds": 1.14
+  },
+  {
+    "case": "implication",
+    "question": "Wenn DigitalCar den Pruefstand in KW 12 nutzt, muss Battery Validation vorher stattfinden.",
+    "passed": true,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "implies",
+        "if": {
+          "op": "assigned",
+          "project": "DigitalCar",
+          "resources": [
+            "Pruefstand KW 12"
+          ]
+        },
+        "then": {
+          "op": "lt",
+          "left": {
+            "op": "week",
+            "project": "Battery Validation"
+          },
+          "right": {
+            "op": "week",
+            "project": "DigitalCar"
+          }
+        }
+      }
+    },
+    "seconds": 1.58
+  },
+  {
+    "case": "count",
+    "question": "Hoechstens eines der beiden Projekte darf den Pruefstand nutzen, unabhaengig von der Woche.",
+    "passed": false,
+    "error": "Projektvariable ausserhalb einer Quantifizierung.",
+    "seconds": 1.92
+  },
+  {
+    "case": "all",
+    "question": "Beide Projekte muessen mindestens Eignung 7 erhalten.",
+    "passed": true,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "and",
+        "args": [
+          {
+            "op": "ge",
+            "left": {
+              "op": "utility",
+              "project": "DigitalCar"
+            },
+            "right": {
+              "op": "int",
+              "value": 7
+            }
+          },
+          {
+            "op": "ge",
+            "left": {
+              "op": "utility",
+              "project": "Battery Validation"
+            },
+            "right": {
+              "op": "int",
+              "value": 7
+            }
+          }
+        ]
+      }
+    },
+    "seconds": 1.75
+  },
+  {
+    "case": "unsupported",
+    "question": "DigitalCar braucht drei Mitarbeiter.",
+    "passed": true,
+    "error": "Mitarbeiter sind keine Variable des Modells. Welche Zuweisungsbedingung meinst du?",
+    "seconds": 0.72
+  }
+]

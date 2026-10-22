@@ -1,0 +1,111 @@
+[
+  {
+    "case": "require_either",
+    "question": "DigitalCar muss entweder Pruefstand KW 11 oder Versuchstraeger KW 12 erhalten.",
+    "passed": true,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "or",
+        "args": [
+          {
+            "op": "assigned",
+            "project": "DigitalCar",
+            "resources": [
+              "Pruefstand KW 11"
+            ]
+          },
+          {
+            "op": "assigned",
+            "project": "DigitalCar",
+            "resources": [
+              "Versuchstraeger KW 12"
+            ]
+          }
+        ]
+      }
+    },
+    "seconds": 2.24
+  },
+  {
+    "case": "not_before",
+    "question": "Battery Validation darf nicht vor DigitalCar stattfinden.",
+    "passed": false,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "lt",
+        "left": {
+          "op": "week",
+          "project": "DigitalCar"
+        },
+        "right": {
+          "op": "week",
+          "project": "Battery Validation"
+        }
+      }
+    },
+    "counterexample": {
+      "slots": [
+        0,
+        0
+      ],
+      "expected": true,
+      "actual": false
+    },
+    "seconds": 0.87
+  },
+  {
+    "case": "sum",
+    "question": "Die Summe der Eignungen von DigitalCar und Battery Validation muss mindestens 15 sein.",
+    "passed": true,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "ge",
+        "left": {
+          "op": "sum",
+          "args": [
+            {
+              "op": "utility",
+              "project": "DigitalCar"
+            },
+            {
+              "op": "utility",
+              "project": "Battery Validation"
+            }
+          ]
+        },
+        "right": {
+          "op": "int",
+          "value": 15
+        }
+      }
+    },
+    "seconds": 1.36
+  },
+  {
+    "case": "exists",
+    "question": "Mindestens eines der Projekte muss den Versuchstraeger erhalten, egal in welcher Woche.",
+    "passed": true,
+    "rule": {
+      "type": "expression",
+      "expression": {
+        "op": "exists",
+        "projects": [
+          "DigitalCar",
+          "Battery Validation"
+        ],
+        "body": {
+          "op": "assigned",
+          "project": "$project",
+          "resources": [
+            "Versuchstraeger KW 11",
+            "Versuchstraeger KW 12"
+          ]
+        }
+      }
+    },
+    "seconds": 1.2
+  }
+]

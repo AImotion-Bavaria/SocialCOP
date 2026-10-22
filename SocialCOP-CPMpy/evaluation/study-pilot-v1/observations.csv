@@ -1,0 +1,1 @@
+participant_id,period,condition,task_id,scenario_sha256,started_utc,ended_utc,seconds,clarifications,reformulations,abandoned,semantic_correct,model_feasible,ease_1_7,confidence_1_7,artifact_path,notes

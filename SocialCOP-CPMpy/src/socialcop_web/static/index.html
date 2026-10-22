@@ -40,6 +40,11 @@
         <div class="llm-input"><textarea id="constraintQuestion" rows="3" aria-label="Neue Regel" placeholder="Zum Beispiel: Wenn DigitalCar den Pr&#252;fstand in KW 12 nutzt, muss Battery Validation vorher stattfinden."></textarea><button id="checkConstraint" class="secondary">Regel pr&#252;fen</button></div>
         <div id="constraintAnswer" class="llm-answer hidden" role="status"></div>
       </section>
+      <details class="advanced"><summary>Projektgruppen verwalten</summary>
+        <p>Fasse Projekte zu benannten Gruppen zusammen. Gruppen allein erzwingen keine gemeinsame Zuweisung. Regeln beziehen sich auf die bei ihrer Erstellung ausgewählten Mitglieder.</p>
+        <button id="addGroup" class="secondary">+ Gruppe hinzufügen</button>
+        <div id="projectGroups"></div>
+      </details>
       <div id="customRules"></div>
       <div id="matrixWrap" class="matrix-wrap"></div>
       <div class="scale"><span>0 – technisch inkompatibel</span><span>5 – nutzbar</span><span>10 – ideal für Testziel/Meilenstein</span></div>

@@ -2,6 +2,13 @@
 .vs/VSWorkspaceState.json
 .vs/slnx.sqlite
 **/__pycache__/
+# Local browser preview and disposable test artifacts
+/.preview/
+/SocialCOP-CPMpy/pytest-cache-files-*/
+/SocialCOP-CPMpy/pytest-of-*/
+/SocialCOP-CPMpy/test-publication-*/
+paper
 debug
 results
 results_old
+*.md
