@@ -7,12 +7,19 @@ from .allocation import metrics
 
 
 @torch.no_grad()
-def audit(policy, observation):
-    """Measure departures from the symmetry identities for every reordering."""
+def audit(policy, observation, *, samples=None, seed=42):
+    """Check all permutations for small groups, or seeded samples on request."""
     n = len(observation["required"])
-    if n > 7:
-        raise ValueError("Exhaustive audit supports at most seven people")
-    permutations = torch.tensor(list(itertools.permutations(range(n))), device=policy.device)
+    if samples is None:
+        if n > 7:
+            raise ValueError("Set samples explicitly for groups larger than seven")
+        orders = list(itertools.permutations(range(n)))
+    else:
+        if samples < 1:
+            raise ValueError("Expected a positive number of permutations")
+        rng = np.random.default_rng(seed)
+        orders = np.stack([np.arange(n)] + [rng.permutation(n) for _ in range(samples)])
+    permutations = torch.as_tensor(orders, device=policy.device)
     batch = {key: torch.as_tensor(value, device=policy.device)[permutations]
              for key, value in observation.items()}
     distribution = policy.get_distribution(batch).distribution
@@ -26,28 +33,32 @@ def audit(policy, observation):
 
 def evaluate(model, env, weeks, *, seed=42):
     obs, _ = env.reset(seed=seed)
-    total = np.zeros(env.action_space.shape)
-    filled = np.zeros_like(total)
     excess = 0
     utility = 0
     error = 0
     for _ in range(weeks):
         if model is None:
-            action = np.zeros_like(total)
+            action = np.zeros(env.action_space.shape)
         else:
             report = audit(model.policy, obs)
             error = max(error, *report.values())
             action, _ = model.predict(obs, deterministic=True)
         obs, _, _, _, info = env.step(action)
         demand, assigned = info["required"], info["received"]
-        total += demand
-        filled += np.minimum(demand, assigned)
         excess += np.maximum(assigned - demand, 0).sum()
         utility += info["utilities"].mean()
+    records = list(env.history.values())
+    total = np.array([h.total for h in records])
+    filled = np.array([h.filled for h in records])
     coverage = np.divide(filled, total, out=np.ones_like(total), where=total > 0)
     scores = metrics(total, filled, coverage, total > 0)
     scores.update(excess_days=float(excess), mean_utility=float(utility / weeks),
                   symmetry_error=error if model is not None else None)
+    if "balance" in info:
+        wins = np.array([h.wins for h in records])
+        claims = np.array([h.claims for h in records])
+        scores["contested_days"] = dict(ids=list(map(str, env.history)), wins=wins.tolist(),
+                                        claims=claims.tolist(), balance=(wins - claims).tolist())
     if error > 1e-5:
         raise AssertionError(f"Permutation error {error}")
     return scores

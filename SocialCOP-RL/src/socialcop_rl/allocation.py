@@ -1,5 +1,6 @@
 """Demand-aware weekly desk allocation with a running service history."""
 
+from dataclasses import dataclass
 from pathlib import Path
 import re
 
@@ -34,6 +35,15 @@ def metrics(requested, received, coverage, active):
     }
 
 
+@dataclass(frozen=True)
+class History:
+    total: float = 0.0
+    filled: float = 0.0
+    utility: float = 0.0
+    wins: int = 0
+    claims: float = 0.0
+
+
 class FairAllocationEnv(gym.Env):
     """Keep the public person order stable while randomizing internal solver slots."""
 
@@ -58,11 +68,28 @@ class FairAllocationEnv(gym.Env):
         if self.shuffle:
             self.np_random.shuffle(self.order)
         self.week = 0
-        self.total = np.zeros_like(self.requests[0])
-        self.filled = np.zeros_like(self.total)
-        self.coverage = np.ones_like(self.total)
-        self.utility = np.zeros_like(self.total)
-        return self.observe(), {}
+        self.history = dict((options or {}).get("history", {}))
+        self._load_roster()
+        return self.observe(), {"ids": self.ids}
+
+    def _load_roster(self):
+        rosters = getattr(self.base, "rosters", None)
+        self.ids = (rosters[self.order[self.week]] if rosters is not None
+                    else tuple(range(len(self.requests[0]))))
+        records = [self.history.get(key, History()) for key in self.ids]
+        self.total = np.array([h.total for h in records], dtype=float)
+        self.filled = np.array([h.filled for h in records], dtype=float)
+        self.coverage = np.divide(self.filled, self.total, out=np.ones_like(self.total),
+                                  where=self.total > 0)
+        self.utility = np.array([h.utility for h in records], dtype=float)
+        self.wins = np.array([h.wins for h in records], dtype=int)
+        self.claims = np.array([h.claims for h in records], dtype=float)
+
+    def _record_week(self, info):
+        for i, key in enumerate(self.ids):
+            self.history[key] = History(float(self.total[i]), float(self.filled[i]),
+                                        float(self.utility[i]), int(self.wins[i]), float(self.claims[i]))
+        info["ids"] = self.ids
 
     def observe(self):
         demand = self.requests[self.order[self.week]] if self.week < len(self.order) else np.zeros_like(self.total)
@@ -97,6 +124,10 @@ class FairAllocationEnv(gym.Env):
         info = dict(report, required=requested, received=received, utilities=utility)
         if getattr(self.base, "schedule", None) is not None:
             info["schedule"] = self.base.schedule
+        self._record_week(info)
+        if self.week < len(self.order):
+            self._load_roster()
+        info["next_ids"] = self.ids
         return self.observe(), float(reward), self.week == len(self.order), False, info
 
     def close(self):

@@ -107,7 +107,7 @@ of the merge commit. Historical outputs remain in commit `b5efab9`.
 ### Fairness by construction in PPO
 
 The [shared RL package](../SocialCOP-RL/README.md) provides the policies,
-environment, CPMpy default backend and cross-backend audits. The commands
+environment and independent solver workflows. The commands
 below remain available for the original MiniZinc experiments in this checkout.
 
 The [equivariant policy](../SocialCOP-RL/src/socialcop_rl/policy.py) treats each person as

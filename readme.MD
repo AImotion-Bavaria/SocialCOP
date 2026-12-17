@@ -7,7 +7,7 @@ benefits matters. Choose an implementation based on how you want to work.
 | --- | --- | --- |
 | [MiniZinc](SocialCOP-MiniZinc/README.md) | Add fairness constraints and search procedures to MiniZinc models | [Models](SocialCOP-MiniZinc/src/models/) · [Examples](SocialCOP-MiniZinc/src/examples/) · [Concepts](SocialCOP-MiniZinc/docs/general.md) |
 | [CPMpy](SocialCOP-CPMpy/README.md) | Build models in Python or run the interactive web application | [Examples](SocialCOP-CPMpy/examples/) · [Evaluation](SocialCOP-CPMpy/evaluation/README.md) |
-| [Reinforcement learning](SocialCOP-RL/README.md) | Train a position-independent PPO policy with CPMpy and compare it with MiniZinc | [Policies](SocialCOP-RL/src/socialcop_rl/policy.py) · [Backends](SocialCOP-RL/src/socialcop_rl/backends/) |
+| [Reinforcement learning](SocialCOP-RL/README.md) | Train a position-independent PPO policy using the solver of your choice | [Policies](SocialCOP-RL/src/socialcop_rl/policy.py) · [Backends](SocialCOP-RL/src/socialcop_rl/backends/) |
 
 ## Development
 

@@ -6,13 +6,14 @@ build-backend = "setuptools.build_meta"
 name = "socialcop-rl"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["cpmpy>=1.0,<2", "stable-baselines3>=2.9,<3", "torch>=2.3", "numpy>=1.24", "gymnasium>=1.0"]
+dependencies = ["stable-baselines3>=2.9,<3", "torch>=2.3", "numpy>=1.24", "gymnasium>=1.0"]
 
 [project.optional-dependencies]
+cpmpy = ["cpmpy>=1.0,<2"]
 minizinc = ["minizinc[dzn]>=0.10"]
 
 [project.scripts]
 socialcop-rl = "socialcop_rl.cli:main"
 
 [tool.setuptools.package-data]
-socialcop_rl = ["*.json"]
+socialcop_rl = ["*.json", "backends/*.mzn"]
