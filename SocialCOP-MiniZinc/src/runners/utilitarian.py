@@ -9,24 +9,24 @@ from util.social_mapping_reader import UTILITY_UPPER_BOUND, read_social_mapping,
 UTILITARIAN_OBJECTIVE = "utilitarian_objective"
 
 def utilitarian_objective(instance : Instance, social_mapper):
-    instance.add_string(f"var int: {UTILITARIAN_OBJECTIVE};")
-    instance.add_string(f"constraint {UTILITARIAN_OBJECTIVE} = sum({social_mapper[UTILITY_ARRAY]});")
+    instance.add_string(f"\nvar int: {UTILITARIAN_OBJECTIVE};")
+    instance.add_string(f"\nconstraint {UTILITARIAN_OBJECTIVE} = sum({social_mapper[UTILITY_ARRAY]});")
 
 def optimize_utilitarian_objective(instance : Instance, social_mapper = None):
-    instance.add_string(f"solve maximize ({UTILITARIAN_OBJECTIVE});")
+    instance.add_string(f"\nsolve maximize ({UTILITARIAN_OBJECTIVE});")
 
 def optimize_utilitarian_objective_weight(instance: Instance, social_mapper, experiment=None):
     agents = social_mapper[AGENTS_ARRAY]
     utilities = social_mapper[UTILITY_ARRAY]
-    instance.add_string(f"array[{agents}] of int: weights;")
-    instance.add_string(f"var int: total_weight = sum(a in {agents}) ({utilities}[a] * weights[a]);")
+    instance.add_string(f"\narray[{agents}] of int: weights;")
+    instance.add_string(f"\nvar int: total_weight = sum(a in {agents}) ({utilities}[a] * weights[a]);")
     # Cancel the common positive scale factor so the bound is not a free variable.
-    instance.add_string(f"solve maximize {UTILITARIAN_OBJECTIVE} * 100 + total_weight;")
+    instance.add_string(f"\nsolve maximize {UTILITARIAN_OBJECTIVE} * 100 + total_weight;")
 
 
 def get_better_utilitarian(instance : Instance, res : Result, social_mapper = None):
     # enforce that the next solution needs to be better than the current one
-    instance.add_string(f"constraint {UTILITARIAN_OBJECTIVE} > {res[UTILITARIAN_OBJECTIVE]};")
+    instance.add_string(f"\nconstraint {UTILITARIAN_OBJECTIVE} > {res[UTILITARIAN_OBJECTIVE]};")
 
 def prepare_utilitarian_runner(social_mapping, use_weights=False):
     simple_runner = SimpleRunner(social_mapping)
@@ -65,4 +65,4 @@ if __name__ == "__main__":
     # insert all decision variables to calculate the utilitarian objective for this model
     on_result_runner.add(utilitarian_objective)
     # optimize for the utilitarian objective using on result constraints
-    on_result_runner.add_on_result_handler(optimize_utilitarian_objective)
+    on_result_runner.add_on_result_handler(get_better_utilitarian)

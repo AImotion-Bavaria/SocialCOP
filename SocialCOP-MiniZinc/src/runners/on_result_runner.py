@@ -1,3 +1,5 @@
+from datetime import timedelta
+from time import monotonic
 from simple_runner import SimpleRunner
 from minizinc import Model, Solver, Instance, Status 
 import sys 
@@ -23,21 +25,29 @@ class OnResultRunner(SimpleRunner):
         self.on_result_handlers.append(handler)
 
     def solve(self, inst: Instance):
-        res = inst.solve(timeout=self.timeout)
-        previous_solutions = [res]
-                 
-        solutions = []
-        while res.status == Status.SATISFIED:
-            solutions.append(res)
-            logging.info(f"Found solution: {res}") 
-
+        """Keep the last feasible solution once a stricter bound is infeasible."""
+        deadline = monotonic() + self.timeout.total_seconds() if self.timeout is not None else None
+        result = inst.solve(timeout=self.timeout)
+        step = 0
+        while (self.on_result_handlers and result.solution is not None
+               and result.status in (Status.SATISFIED, Status.OPTIMAL_SOLUTION)):
             with inst.branch() as child:
-                for on_result_handler in self.on_result_handlers:
-                    on_result_handler(child, res)
+                for handler in self.on_result_handlers:
+                    handler(child, result)
                 if self.debug:
-                    log_and_debug_generated_files(child)
-                res = child.solve(timeout=self.timeout)
-        return previous_solutions
+                    log_and_debug_generated_files(child, "on_result_runner_child", step, self.debug_dir)
+                remaining = None
+                if deadline is not None:
+                    remaining = timedelta(seconds=deadline - monotonic())
+                    if remaining <= timedelta(0):
+                        raise TimeoutError("Improvement search exceeded its time limit")
+                candidate = child.solve(timeout=remaining)
+            if candidate.status == Status.UNSATISFIABLE:
+                break
+            result = candidate
+            step += 1
+        return [result]
+
 
 if __name__ == "__main__":    
     logging.basicConfig(level=logging.INFO)
