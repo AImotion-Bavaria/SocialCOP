@@ -11,9 +11,14 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .chat import chat, propose_constraint, answer_intent
-from .solver import build_model, solve_allocation
+from .solver import build_model, constraint_overview, solve_allocation
 from .llm import local_status
 from .adaptation import preview_adaptation
+from .domain_knowledge import read_knowledge, write_knowledge
+from .model_knowledge import add_constraint_nodes, knowledge_graph
+from . import brain
+from .source_revision import review_revision
+from .revision_store import create_review, get_review, check_review
 
 STATIC_DIR = Path(__file__).with_name("static")
 
@@ -31,10 +36,24 @@ class SocialCOPHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
+        if path == "/api/brain":
+            try:
+                body, status = json.dumps(brain.status(), ensure_ascii=False).encode("utf-8"), 200
+            except (OSError, ValueError) as exc:
+                body, status = json.dumps({"error": str(exc)}, ensure_ascii=False).encode("utf-8"), 500
+            self._send(status, body, "application/json; charset=utf-8")
+            return
+        if path == "/api/knowledge":
+            try:
+                body, status = json.dumps(read_knowledge(), ensure_ascii=False).encode("utf-8"), 200
+            except ValueError as exc:
+                body, status = json.dumps({"error": str(exc)}).encode("utf-8"), 500
+            self._send(status, body, "application/json; charset=utf-8")
+            return
         if path == "/api/llm/status":
             self._send(200, json.dumps(local_status()).encode("utf-8"), "application/json; charset=utf-8")
             return
-        files = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"), "/styles.css": ("styles.css", "text/css; charset=utf-8"), "/workspace.css": ("workspace.css", "text/css; charset=utf-8")}
+        files = {"/": ("index.html", "text/html; charset=utf-8"), "/second-brain": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"), "/styles.css": ("styles.css", "text/css; charset=utf-8"), "/workspace.css": ("workspace.css", "text/css; charset=utf-8")}
         if path not in files:
             self._send(404, b"Not found", "text/plain; charset=utf-8")
             return
@@ -43,12 +62,12 @@ class SocialCOPHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
-        if path not in {"/api/solve", "/api/model/export", "/api/chat", "/api/explain", "/api/constraints/propose", "/api/model/preview"}:
+        if path not in {"/api/solve", "/api/model/export", "/api/chat", "/api/explain", "/api/constraints/propose", "/api/model/preview", "/api/knowledge", "/api/brain/graph", "/api/brain/import-markdown", "/api/brain/capture", "/api/brain/sync", "/api/brain/lint", "/api/brain/digest", "/api/brain/review-revision", "/api/brain/reviews/create", "/api/brain/reviews/get", "/api/brain/reviews/check"}:
             self._send(404, b'{"error":"Not found"}', "application/json")
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if length > 100_000:
+            if length > (200_000 if path == "/api/brain/import-markdown" else 100_000):
                 raise ValueError("Anfrage ist zu groß.")
             payload = json.loads(self.rfile.read(length))
             if path == "/api/model/export":
@@ -58,18 +77,54 @@ class SocialCOPHandler(BaseHTTPRequestHandler):
                 model.socialcop_assigned = assigned
                 self._send(200, pickle.dumps(model), "application/octet-stream", "socialcop-model.pickle")
                 return
-            if path == "/api/solve":
+            if path == "/api/brain/graph":
+                documents = brain.documents()
+                result = knowledge_graph(payload, documents, brain.document_links(documents))
+                try:
+                    result["constraints"] = constraint_overview(payload)
+                    add_constraint_nodes(result, payload, result["constraints"])
+                except ValueError as exc:
+                    result["constraint_error"] = str(exc)
+            elif path == "/api/brain/import-markdown":
+                result = brain.import_markdown(payload.get("filename"), payload.get("text"))
+            elif path == "/api/brain/reviews/create":
+                result = create_review(payload.get('scenario'), payload.get('rule_index'), payload.get('proposed_expression'), payload.get('old_source'), payload.get('new_source'))
+            elif path == "/api/brain/reviews/get":
+                result = get_review(payload.get('id'))
+            elif path == "/api/brain/reviews/check":
+                result = check_review(payload.get('id'), payload.get('scenario'))
+            elif path == "/api/brain/review-revision":
+                result = review_revision(payload.get('scenario'), payload.get('rule_index'), payload.get('proposed_expression'), payload.get('old_source'), payload.get('new_source'))
+            elif path == "/api/brain/capture":
+                result = brain.capture(payload.get('title'), payload.get('text'))
+            elif path == "/api/brain/sync":
+                result = brain.sync()
+            elif path == "/api/brain/lint":
+                result = brain.lint()
+            elif path == "/api/brain/digest":
+                result = brain.digest()
+            elif path == "/api/knowledge":
+                result = write_knowledge(payload)
+            elif path == "/api/solve":
                 result = solve_allocation(payload)
             elif path == "/api/model/preview":
                 result = preview_adaptation(payload.get("baseline"), payload.get("candidate"))
             elif path == "/api/constraints/propose":
-                result = propose_constraint(payload.get("question", ""), payload.get("scenario", {}), payload.get("clarifications"))
+                question = payload.get("question", "")
+                question_text = question if isinstance(question, str) else ""
+                knowledge = brain.status()
+                wiki = brain.context(question_text, knowledge)
+                documents = brain.relevant_documents(question_text, knowledge["documents"])
+                legacy = read_knowledge()["text"]
+                scenario = dict(payload.get("scenario", {}), documentation=documents,
+                                domain_knowledge='\n\n'.join(x for x in (wiki, legacy) if x))
+                result = propose_constraint(question, scenario, payload.get("clarifications"))
             elif path == "/api/explain":
                 scenario = payload.get("scenario", {})
                 build_model(scenario)
-                result = answer_intent(scenario, payload.get("intent", {}))
+                result = answer_intent(scenario, payload.get("intent", {}), payload.get('reference_assignments'))
             else:
-                result = chat(payload.get("question", ""), payload.get("scenario", {}))
+                result = chat(payload.get("question", ""), payload.get("scenario", {}), payload.get('reference_assignments'))
             body, status = json.dumps(result, ensure_ascii=False).encode("utf-8"), 200
         except TimeoutError as exc:
             body, status = json.dumps({"error": str(exc)}, ensure_ascii=False).encode("utf-8"), 504

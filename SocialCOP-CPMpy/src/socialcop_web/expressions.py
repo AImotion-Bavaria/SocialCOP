@@ -66,6 +66,8 @@ def compile_expression(expression, payload, assigned=None):
                 values = payload["participants"][i]["preferences"]
                 result = sum(value * assigned[i, j] for j, value in enumerate(values)) if assigned is not None else 0
                 return "int", result, f"Eignung({name})"
+            if payload.get('planning', {}).get('mode') == 'daily':
+                raise ValueError('Ein Wochenwert pro Projekt ist bei taeglichen Zuweisungen nicht eindeutig. Bitte konkrete Zeitfenster verwenden.')
             values = [r.get("week_index") for r in payload["resources"]]
             if any(type(v) is not int or not 0 <= v < 52 for v in values):
                 raise ValueError("Zeitvergleiche brauchen Wochenindizes aus dem Planungsmodell.")

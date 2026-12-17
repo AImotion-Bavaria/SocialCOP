@@ -119,7 +119,7 @@ def test_conditional_pronoun_is_resolved_against_single_antecedent(monkeypatch):
     value["parts"][1]["text"] = "B muss vorher stattfinden"
     value["parts"][1]["projects"] = ["B"]
     monkeypatch.setattr(rule_dialog, "urlopen", lambda *args, **kwargs: io.BytesIO(json.dumps({"message": {"content": json.dumps(value)}}).encode()))
-    result = rule_dialog.decompose("Wenn A X12 erhaelt, muss B vorher stattfinden", scenario())
+    result = rule_dialog.decompose("Wenn A X12 erhaelt, muss B vorher stattfinden", scenario(), deterministic=False)
     assert result["parts"][0]["text"] == "A X12 erhaelt"
     assert result["parts"][1]["text"] == "B muss vor A stattfinden"
     assert result["structure"]["op"] == "implies"

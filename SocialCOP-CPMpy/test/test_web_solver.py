@@ -91,13 +91,33 @@ def test_web_reports_minimal_conflict():
     assert {item["id"] for item in result["conflict"]} == {
         "assignment:0", "assignment:1", "capacity:0"
     }
-    assert result["correction_set"]
+    assert result["correction_set"] == []
 
 
 def test_web_honours_locked_assignment():
     result = solve_allocation(scenario(locks=[{"participant": 0, "resource": 1}]))
     assert result["status"] == "optimal"
     assert result["assignments"][0]["resource"] == "R2"
+
+
+def test_web_correction_keeps_fairness_fixed_when_releasing_a_lock_suffices():
+    payload = {
+        "participants": [{"name": "A", "preferences": [10, 4]}],
+        "resources": [{"name": "R1", "capacity": 1}, {"name": "R2", "capacity": 1}],
+        "minimum_utility": 8,
+        "locks": [{"participant": 0, "resource": 1}],
+    }
+
+    result = solve_allocation(payload)
+
+    assert {item["id"] for item in result["conflict"]} == {"assignment:0", "lock:0:1", "minimum-utility"}
+    assert [item["id"] for item in result["correction_set"]] == ["lock:0:1"]
+
+    payload["minimum_utility"] = 10
+    payload["participants"][0]["preferences"][0] = 9
+    result = solve_allocation(payload)
+
+    assert [item["id"] for item in result["correction_set"]] == ["minimum-utility"]
 
 
 @pytest.mark.parametrize("objective", ["utilitarian", "rawls", "leximin", "nash"])

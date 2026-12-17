@@ -1,10 +1,17 @@
 # SocialCOP for CPMpy
 
 This folder is the CPMpy counterpart of the MiniZinc implementation in the
-repository root. It is independent: neither the `minizinc` Python package nor a
+[SocialCOP-MiniZinc](../SocialCOP-MiniZinc/README.md) directory. It is independent: neither the `minizinc` Python package nor a
 MiniZinc installation is required.
 
 ## Setup
+
+To install a locally built wheel into a fresh Python environment, run
+`python -m pip install path/to/socialcop_cpmpy-0.1.0-py3-none-any.whl`, then
+start the application with `socialcop-web`. The wheel includes the browser
+interface. The separate source archive can be installed with pip as well.
+The prototype's rule assistant and wiki synchronization additionally require a
+separately installed, configured Ollama service and model.
 
 ```powershell
 cd SocialCOP-CPMpy
@@ -12,6 +19,7 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -e ".[test]"
 pytest
+node --test test/ui/*.cjs
 ```
 
 Open `SocialCOP.code-workspace` from the repository root to see the MiniZinc
@@ -22,6 +30,78 @@ a project folder named `cpmpy` would shadow the installed Python package when
 commands are run from the repository root.
 
 ## OSIRIS-X web prototype
+
+### Domain knowledge
+
+Open **Second Brain: Quellen und Wiki** in the scenario editor. Capture a title
+and source text, then synchronize: Ollama creates sourced Markdown pages, links
+related pages and can add sourced updates to them. Sources are immutable;
+changed material is captured as a new source. The UI also offers structural
+lint and an LLM-generated digest. Pages are supplied as context for rule
+translation. Pending sources are excluded until synchronization succeeds.
+
+The `second-brain/` data directory contains `sources/`, `wiki/`, `SCHEMA.md`,
+`index.md`, `log.md` and `digests/`. New installations store it under the user
+data directory (`%LOCALAPPDATA%\SocialCOP` on Windows, or
+`$XDG_DATA_HOME/socialcop`, defaulting to `~/.local/share/socialcop`, on Unix).
+An existing `second-brain/` in the source checkout remains in use. Set
+`SOCIALCOP_BRAIN_PATH` to choose a location explicitly. Capture currently accepts pasted text rather than URLs or PDFs.
+Lint checks links, sources and pending work, not semantic contradictions.
+On the **Second Brain** page, **Markdown importieren** adds local `.md` files
+directly to the wiki and knowledge graph without an Ollama sync. The import
+keeps an original source snapshot and resolves unambiguous links between
+Markdown filenames. Relevant documentation is shown with rule proposals.
+Project, platform and planning notes for the synthetic scenario ship as examples.
+The previous `domain-knowledge.json`, if present, remains active as legacy
+context and can still be edited through `/api/knowledge`.
+The knowledge is shared across scenarios on that server. Legacy context and
+Ollama-synthesized wiki pages can require Ollama for translation. Imported
+Markdown and the sample documents also support the deterministic rule workflow.
+
+This text supplies context, not automatic hard constraints. Review and activate
+each proposed rule explicitly. The compiler validates the expression and the
+solver checks feasibility, but neither proves that the model interpreted every
+domain fact correctly. Avoid putting secrets in the knowledge base.
+
+The experimental `POST /api/brain/review-revision` endpoint compares a proposed
+expression with an existing expression rule without changing the scenario. Its
+JSON body has `scenario`, the zero-based `rule_index`, `proposed_expression`,
+and `old_source`/`new_source` objects with `source` (captured source ID) and
+`excerpt` (exact substring of the snapshot). The response can be
+`distinguishable` (with a witness), `equivalent_in_context`, `base_infeasible`,
+or `unknown`. A source ID and excerpt do not prove that the source supports a
+rule or that it supersedes another source. The caller supplies those relationships
+and the candidate, and must request a fresh review after any relevant change.
+The endpoint does not store a review, regenerate expressions, or adopt rules.
+The separate `reviews/create`, `reviews/get` and `reviews/check` endpoints and
+the research form under **Second Brain** store pending review records. Every
+requested check runs again against the supplied scenario; a missing or duplicate
+original rule is reported as ambiguous. Records do not automatically detect
+source changes, recheck on solve, approve a candidate, or enforce a new rule.
+
+### Solver-backed scope clarification
+
+For recognized rules such as `Höchstens zwei Projekte auf Labor`, the rule
+assistant compares the weekly and whole-horizon interpretations with CPMpy.
+It searches for an assignment satisfying all existing hard constraints that
+the weekly interpretation permits and the total interpretation forbids. The
+example is displayed for clarification only; it is never applied as a plan.
+The user must explicitly select a scope. An ambiguous answer such as `ja`
+does not select either interpretation.
+
+The comparison has a shared three-second solver budget. Only an UNSAT result
+establishes that no distinguishing assignment exists. The baseline is checked
+separately before reporting equivalence under current constraints; an infeasible
+baseline, missing metadata, timeout, or solver error is shown distinctly. Even
+contextual equivalence does not automatically select a rule, because later model
+changes may expose a difference. This feature covers the existing bounded
+platform-count patterns, not arbitrary competing LLM interpretations.
+
+Candidate-rule feasibility is checked separately, without optimization, with a
+ten-second limit. An inconclusive result provides no applicable proposal and is
+not reported as infeasibility. Tests include independently enumerated small
+instances, preserved locks and custom rules, solver UNKNOWN/error outcomes,
+explicit answer handling, and UI checks against automatic application.
 
 The repository includes a local participatory decision-support demonstrator
 based on the OSIRIS-X project concept. Its primary scenario allocates scarce
@@ -48,7 +128,7 @@ BMW production data is included. It supports:
 Start it from PowerShell:
 
 ```powershell
-cd C:\Users\ruttmann\Documents\GitHub\SocialCOP\SocialCOP-CPMpy
+cd SocialCOP-CPMpy
 .\.venv\Scripts\python.exe -m socialcop_web.server
 ```
 
@@ -271,6 +351,7 @@ Run the complete suite with the interpreter from the project environment:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
+node --test test/ui/*.cjs
 ```
 
 Using `python -m pytest` avoids relying on a globally installed `pytest`
@@ -290,6 +371,116 @@ also necessary. The prototype defaults to the included OR-Tools backend.
 
 ## Layout
 
+### Editing projects, platforms and groups
+
+The scenario matrix supports adding, renaming and removing projects/platforms.
+Renames commit on leaving the name field and migrate typed rule references and
+project locks. Deletion of an entity referenced by an active rule is blocked until
+that rule is edited or removed. Other platform deletions remove its preference
+column, clear affected locks and adjust remaining lock indices. New names avoid
+collisions with existing numbered names.
+
+Open **Projektgruppen verwalten** in the scenario section to create named project
+groups and select members. Groups are included in model revision snapshots and
+the language model catalog. They impose no constraint by themselves. The fixed
+parser supports, for example, `Gruppe Antrieb braucht eine Bewertung von mindestens
+sieben Punkten`. New standalone group threshold rules ask whether they apply
+permanently to the group's current and future members, or only to the members
+present at confirmation. The choice is stored as a declarative `intent` rule.
+Older expression rules retain their previous member selection. Empty groups require members
+before a group threshold can be proposed. Editing entities is currently performed
+through the scenario controls, not through chat commands.
+
+### Preserving intent across model changes
+
+Two bounded rule families now store meaning rather than only an expanded expression:
+
+- Group suitability thresholds: `dynamic` resolves the current named group's
+  members on every model build; `snapshot` retains a separate copy of the selected
+  project names. Group renames migrate references. Removing a dynamically bound
+  group is blocked in the editor, and missing/empty groups fail backend validation.
+- Platform upper-bound counts: `weekly` and `total` are stored explicitly and
+  include newly added projects and time slots for that platform. If both meanings
+  are proved equivalent in a feasible current context, the clarification UI offers
+  an explicit option to retain `unresolved` scope. This is not an automatic choice.
+
+Every solve, proposal validation and native export rebuilds intent rules. An
+unresolved count is compared again using a solver query for a distinguishing
+assignment. All unresolved rules are excluded from the comparison baseline so
+they cannot hide each other's ambiguity. Equivalent meanings permit computation
+while keeping scope unresolved. A distinguishing witness, timeout, solver error
+or infeasible comparison baseline blocks computation until explicit clarification.
+The total review budget is three seconds per model build. A timeout never proves
+equivalence. The UI displays the witness and rejects answers from stale scenarios.
+The adaptation preview lists changes in the project coverage of unchanged intents.
+
+Choices are included in the existing session revision snapshots and the scenario
+embedded in native CPMpy exports. The browser does not provide durable storage
+across reloads. An exported compiled model is a snapshot: rebuild from its scenario
+with `build_model` after changing entities to rerun intent resolution and review.
+Old generic JSON expression rules are not retroactively interpreted as dynamic.
+Compound group rules, arbitrary quantified policies and a general natural-language
+intent memory are outside this bounded implementation. The regression tests verify
+the implemented semantics; they are not evidence of research novelty or user-study
+effectiveness.
+
+### Natural-language rule coverage
+
+The model assigns each project to one platform for one whole planning week.
+The typed expression language supports assignment restrictions, week ordering,
+utility thresholds, counts, sums, comparisons, Boolean combinations, implications,
+and quantification over existing projects. This is model expressiveness, not a
+guarantee that every natural-language formulation is translated correctly.
+
+Deterministic recognition covers explicit project orderings (including
+`A findet vor B statt`, `A muss früher als B stattfinden`), equal/different weeks,
+and supported upper-bound platform counts with clarification of weekly vs total scope.
+Calendar rules now also have deterministic recognition, for example:
+
+- `Thermal Testing muss in KW 11/2027 stattfinden`
+- `Thermal Testing muss in Kalenderwoche 11 2027 stattfinden`
+- `Thermal Testing muss in 11. Kalenderwoche 2027 stattfinden`
+- `Thermal Testing muss in der Woche vom 15.03.2027 stattfinden`
+- `Thermal Testing muss in der Woche vom 2027-03-15 stattfinden`
+- `Thermal Testing muss in der Woche vom 15. März 2027 stattfinden`
+- `Thermal Testing muss frühestens in KW 12/2027 stattfinden`
+- `Thermal Testing muss spätestens in KW 12/2027 stattfinden`
+
+Dates use ISO calendar weeks and ISO week-years, resolved against actual dated
+slots across all platforms. German and English full month names are accepted.
+Missing years require an explicit answer, including for bare `KW 11`.
+`am 15.03.2027` requires confirmation that the whole week is intended; the model
+cannot enforce a particular day. The canonical rule carries the resulting KW/year.
+Earliest/latest bounds are inclusive. Invalid dates, missing slot dates and weeks
+outside the planning horizon require correction, never nearest-week substitution.
+
+Other formulations and compound rules may use the LLM with typed validation and
+CPMpy feasibility checks. Feasibility does not prove fidelity to the user's wording.
+Relative dates, holidays, quarters, arbitrary date ranges, precise daily deadlines,
+multiweek durations, employees and budgets do not have deterministic calendar
+support. Relative references in recognized calendar sentences request a concrete
+date. The model cannot add new variable types through natural-language input.
+Users still review and explicitly apply proposed rules.
+
+Input spelling variants are accepted in the deterministic calendar, ordering,
+count and suitability recognizers: case, repeated whitespace, surrounding quotes,
+hyphens/underscores and German umlaut transliterations. Matching preserves the
+catalog's original names. Normalization collisions require an explicit name
+selection; abbreviations and typos are not silently mapped to a similar name.
+Count values accept German number words through twenty, including `zwölf`, and
+scope variants `jede Woche`, `wöchentlich`, `woechentlich`. Upper bounds also accept
+`max.` and `nicht mehr als`. For example:
+
+- `jede Woche nicht mehr als zwölf Projekte auf Prüf-Stand`
+- `thermal-testing braucht eine Bewertung von mindestens sieben Punkten`
+- `Thermal Testing muss eine Eignung von genau acht haben`
+
+Suitability thresholds accept mindestens/wenigstens, höchstens/maximal and genau,
+and compile directly to comparisons on the existing integer scale 0..10.
+Percentages, decimal values and out-of-range suitability values require a revised
+rule; they are never rounded or rescaled automatically. These spelling conveniences
+do not imply universal support across all LLM-based sentence forms.
+
 - `src/socialcop_cpmpy/social.py`: reusable fairness and welfare constraints
 - `src/socialcop_cpmpy/runners.py`: solver entry points
 - `src/models/`: CPMpy model categories mirroring `../src/models/`
@@ -298,3 +489,11 @@ also necessary. The prototype defaults to the included OR-Tools backend.
 The directory structure is ready for models to be ported incrementally. A
 MiniZinc `.mzn` file cannot be executed by CPMpy; each model's variables and
 constraints must be expressed in Python.
+
+## Daily repeated allocation
+
+In the web UI select **Zeitliche Planung > Zuordnungsmodus > Jeden Tag**. The horizon then counts consecutive calendar days (1-12). Each participant receives exactly one resource per day; resource availability and capacity apply daily. Milestone deadlines apply only to the original once-per-horizon mode. The initial example may need more daily capacity: every participant requires a place on every day.
+
+The API accepts `planning: {"mode": "daily", "days": ["2027-05-12", "2027-05-13"]}` and a `day` ISO date on each resource. See `examples/daily-allocation.json`. All four fairness objectives evaluate participant-day utilities; minimum ratings and envy-freeness apply daily. The response includes day-qualified assignments and participant totals. Nash is limited to 18 participant-days by the conservative integer encoding guard; excessive Leximin encodings are also rejected explicitly.
+
+This adds repeated daily allocations, not a complete shift-planning model. Attendance quotas, qualification coverage and rest-time rules require additional modelling. Detailed semantics and verification: `../paper/DAILY_EXTENSION.md`.

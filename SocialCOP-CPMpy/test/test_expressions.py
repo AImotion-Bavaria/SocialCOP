@@ -109,23 +109,30 @@ def test_rule_survives_model_export_and_blocks_conflicting_drag():
 def test_llm_is_given_catalog_and_returns_validated_tree(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "ollama")
     expression = assigned("A", "X12")
+    data = scenario()
+    data["custom_constraints"] = [
+        {"type": "expression", "expression": assigned("A", "X11")},
+        {"type": "expression", "expression": assigned("B", "X11")},
+    ]
     def respond(request, **kwargs):
         body = json.loads(request.data)
         catalog = json.loads(body["messages"][-1]["content"])["catalog"]
         assert catalog["slots"][1]["week_index"] == 1
+        assert [rule["id"] for rule in catalog["rule_context"]["related_rules"]] == ["custom:0"]
         return io.BytesIO(json.dumps({"message": {"content": json.dumps({"expression": expression, "clarification": None})}}).encode())
     monkeypatch.setattr(flexible_input, "urlopen", respond)
-    assert flexible_input.parse_expression("A muss X12 erhalten", scenario())["expression"] == expression
+    assert flexible_input.parse_expression("A muss X12 erhalten", data)["expression"] == expression
 
 
-def test_proposal_does_not_run_explanations(monkeypatch):
+def test_conflicting_expression_proposal_explains_conflict_without_adding_rule(monkeypatch):
     data = scenario()
     data["locks"] = [{"participant": 0, "resource": 0}]
     monkeypatch.setattr(chat, "decompose", lambda *args: {"parts": [], "structure": None, "clarification": None, "options": []})
     monkeypatch.setattr(chat, "translate_parts", lambda *args: {"type": "expression", "expression": assigned("A", "X12")})
-    monkeypatch.setattr(chat, "diagnose", lambda *args: pytest.fail("No explanations in model extension"))
     proposal = chat.propose_constraint("A muss X12 erhalten", data)
     assert not proposal["feasible"]
+    assert "custom:0" in {item["id"] for item in proposal["evidence"]["conflict"]}
+    assert proposal["evidence"]["correction_set"]
     assert data.get("custom_constraints") is None
 
 

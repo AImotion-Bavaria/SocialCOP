@@ -8,9 +8,13 @@ def test_group_threshold_compiles_for_members():
     data = scenario()
     data['project_groups'] = [{'name': 'Antrieb', 'projects': ['Thermal Testing']}]
     proposal = propose_constraint('Gruppe Antrieb braucht eine Bewertung von mindestens sieben Punkten', data)
+    assert proposal['status'] == 'needs_clarification'
+    proposal = propose_constraint('Gruppe Antrieb braucht eine Bewertung von mindestens sieben Punkten', data,
+        [{'question': proposal['question'], 'answer': proposal['options'][0]}])
     assert proposal['status'] == 'proposal'
-    assert proposal['rule']['expression']['left']['project'] == 'Thermal Testing'
-    assert proposal['rule']['expression']['right']['value'] == 7
+    assert proposal['rule']['projects'] == ['Thermal Testing']
+    assert proposal['rule']['value'] == 7
+    assert proposal['rule']['scope'] == 'dynamic'
 
 
 @pytest.mark.parametrize('groups', [

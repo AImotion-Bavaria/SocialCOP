@@ -4,6 +4,7 @@
 **/__pycache__/
 # Local browser preview and disposable test artifacts
 /.preview/
+/.tools/
 /SocialCOP-CPMpy/pytest-cache-files-*/
 /SocialCOP-CPMpy/pytest-of-*/
 /SocialCOP-CPMpy/test-publication-*/

@@ -55,9 +55,27 @@ def test_conflicting_proposal_reports_infeasibility_without_mutation(monkeypatch
     monkeypatch.setattr(chat, "translate_parts", lambda *args, **kwargs: rule())
     result = chat.propose_constraint("ADAS darf A KW 11 nicht erhalten", payload)
     assert result["feasible"] is False
-    assert result["evidence"] == {"status": "infeasible"}
-    assert "MUS" not in result["answer"]
+    assert result["evidence"]["status"] == "infeasible"
+    assert result["evidence"]["effect"]["status"] == "conflict"
+    assert {item["id"] for item in result["evidence"]["conflict"]} == {"custom:0", "lock:0:0"}
     assert payload == original
+
+
+@pytest.mark.parametrize("existing, expected", [([], "restricts"), ([rule()], "implied")])
+def test_proposal_compares_admissible_plans_and_reports_scope(monkeypatch, existing, expected):
+    payload = dict(scenario(), custom_constraints=existing)
+    monkeypatch.setattr(chat, "decompose", lambda *args: {"parts": [], "structure": None, "clarification": None})
+    monkeypatch.setattr(chat, "translate_parts", lambda *args: rule())
+
+    result = chat.propose_constraint("ADAS darf A KW 11 nicht erhalten", payload)
+
+    assert result["feasible"]
+    assert result["constraint_scope"]["projects"] == ["ADAS"]
+    assert result["constraint_scope"]["slots"] == ["A KW 11"]
+    effect = result["evidence"]["effect"]
+    assert effect["status"] == expected
+    if expected == "restricts":
+        assert {"project": "ADAS", "slot": "A KW 11"} in effect["witness"]
 
 
 def test_accepted_rule_also_applies_to_chat_counterfactual():

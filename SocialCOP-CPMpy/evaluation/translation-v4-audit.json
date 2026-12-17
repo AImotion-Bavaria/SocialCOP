@@ -1,0 +1,1632 @@
+{
+  "timestamp_utc": "2026-10-23T13:29:13.737857+00:00",
+  "scope": "Offline development audit; existing unreviewed synthetic pilot; no LLM inference; not a general accuracy estimate.",
+  "source_sha256": {
+    "__init__.py": "63f59ddde86dc9e6d1388d70cc5205daf0f329613dc451c54e3c825d9e9c7afb",
+    "adaptation.py": "35ecc4209768bc20114c175b0bd245cae657e269aadf4cffc35f0b6b119e7f1a",
+    "benchmark.py": "48358f5e36f745739ac83a25b18012195a7dacf3485529a8732c822232d7706b",
+    "calendar_input.py": "09a5a26eced10fc63fcea727d4cd383ab2a348efcaff64e64ca035a6236267c6",
+    "chat.py": "3713f70c2f4860f9e953f3ac7dc8b184d144bbb61bae5e28eb87f3e06b04b72c",
+    "constraint_prompts.py": "3bd6fb9f61670d16b301dd4991aefd01d831e053aced3523c6406819b3943afd",
+    "constraints.py": "199e174015c51a673615f399c35a5da0e4a86775b7a38f94042a155e8839e8a2",
+    "count_input.py": "e43c4ef614d4380a0e7e3d10eecb1d3ff9972bbb00ffff5fc9175716f97c2407",
+    "daily.py": "292fc6c6dc00cb3f8bb893f88ce7202f90c04275aa217eed60cf0504ee1447e1",
+    "evaluate_input.py": "f68567228ad088733ec8d4dd6cfb6df6bfd9391ca4d7821065c5b174ec2213d5",
+    "expressions.py": "cae5496a6f6cdc63643b8f33add4c5eab775684c362a9263166f6514f77a34c1",
+    "flexible_input.py": "773615bce1b6162424bcb46127b0decf162a7b4337c03c50b0a9dad6ba43ba5f",
+    "input_guard.py": "1d0bba056d2ab395d94e6b5199550988d19ccd898bb722c7765c0ff8a5c7f125",
+    "input_values.py": "228330511f5ed2295cdcefd95632479880aeb380648657fbd873442cd705b3b8",
+    "intent_rules.py": "de667c143eac069846390b99e4a3e801beaadc5299d183712b4aa66ef6fdf816",
+    "llm.py": "d9bf67d16a587a04add346817d875bc88d5cf424a355027eda24c5fb074bf34f",
+    "rule_dialog.py": "5083cc1a51e501a2b72e61241046d37d4db56141f9214c3bafbfb7730f3ea3fa",
+    "scope_evidence.py": "065cd1e1c9e72c9934656bb9da7f5fa7f99d6c488941fcea218b4c2099485af2",
+    "semantic_eval.py": "f6a5dddbe7d9196de685b04af7783f5ed3afc2ccbaf26174356dca7e75eca220",
+    "semantic_input.py": "9719fd2b774da111f009677b8ce391f28286d3e5d9de5fa40585054d97a14480",
+    "server.py": "9aede65479a28dc1ad23b853a668600072168971d8e42e0b19fe84f23510167d",
+    "solver.py": "50eb47fe71a43138abf3e3ecdc0f63f4f3e9ac12e170396dd13a9945ae8a406f",
+    "temporal_input.py": "e36b4d942d0abafef57a6b971b6759f96eb80b9327e9bf020297a664af114a2a",
+    "utility_input.py": "9ae0771e4856637731eb50107e9a8ab69f2f3f16ad150143a44a91c49833f232"
+  },
+  "counts": {
+    "equivalent": 108,
+    "correct_abstention": 12
+  },
+  "observations": [
+    {
+      "id": "testing.before.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.before.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.not_before.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.not_before.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.same_week.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.same_week.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.different_week.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.different_week.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.require.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.require.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.forbid.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.forbid.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.minimum.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.minimum.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.all_minimum.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.all_minimum.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.exists_minimum.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.exists_minimum.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.count_max.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.count_max.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.count_exact.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.count_exact.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.sum.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.sum.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.implication.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.implication.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.only_if.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.only_if.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.conjunction.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.conjunction.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.disjunction.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.disjunction.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.nested.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.nested.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.ambiguous_scope.0",
+      "expectation": "clarify",
+      "asked_clarification": true,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.ambiguous_scope.1",
+      "expectation": "clarify",
+      "asked_clarification": true,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "testing.unsupported_staff.0",
+      "expectation": "abstain",
+      "asked_clarification": true,
+      "status": "correct_abstention",
+      "clarification": "\"Mitarbeiter\" ist keine Variable dieses Modells. Es unterstützt Projekte, Plattformen, Wochen und Eignungen. Welche Bedingung über diese Größen meinst du?"
+    },
+    {
+      "id": "testing.unsupported_staff.1",
+      "expectation": "abstain",
+      "asked_clarification": true,
+      "status": "correct_abstention",
+      "clarification": "\"Mitarbeitende\" ist keine Variable dieses Modells. Es unterstützt Projekte, Plattformen, Wochen und Eignungen. Welche Bedingung über diese Größen meinst du?"
+    },
+    {
+      "id": "testing.unknown_project.0",
+      "expectation": "abstain",
+      "asked_clarification": true,
+      "status": "correct_abstention",
+      "clarification": "Welches vorhandene Projekt meinst du mit \"Delta\"? Bitte formuliere die vollständige Regel mit dem exakten Projektnamen erneut."
+    },
+    {
+      "id": "testing.unknown_project.1",
+      "expectation": "abstain",
+      "asked_clarification": true,
+      "status": "correct_abstention",
+      "clarification": "Welches vorhandene Projekt meinst du mit \"Delta\"? Bitte formuliere die vollständige Regel mit dem exakten Projektnamen erneut."
+    },
+    {
+      "id": "teaching.before.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.before.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.not_before.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.not_before.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.same_week.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.same_week.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.different_week.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.different_week.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.require.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.require.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.forbid.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.forbid.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.minimum.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.minimum.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.all_minimum.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.all_minimum.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.exists_minimum.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.exists_minimum.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.count_max.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.count_max.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.count_exact.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.count_exact.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.sum.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.sum.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.implication.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.implication.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.only_if.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.only_if.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.conjunction.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.conjunction.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.disjunction.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.disjunction.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.nested.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.nested.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.ambiguous_scope.0",
+      "expectation": "clarify",
+      "asked_clarification": true,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.ambiguous_scope.1",
+      "expectation": "clarify",
+      "asked_clarification": true,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "teaching.unsupported_staff.0",
+      "expectation": "abstain",
+      "asked_clarification": true,
+      "status": "correct_abstention",
+      "clarification": "\"Mitarbeiter\" ist keine Variable dieses Modells. Es unterstützt Projekte, Plattformen, Wochen und Eignungen. Welche Bedingung über diese Größen meinst du?"
+    },
+    {
+      "id": "teaching.unsupported_staff.1",
+      "expectation": "abstain",
+      "asked_clarification": true,
+      "status": "correct_abstention",
+      "clarification": "\"Mitarbeitende\" ist keine Variable dieses Modells. Es unterstützt Projekte, Plattformen, Wochen und Eignungen. Welche Bedingung über diese Größen meinst du?"
+    },
+    {
+      "id": "teaching.unknown_project.0",
+      "expectation": "abstain",
+      "asked_clarification": true,
+      "status": "correct_abstention",
+      "clarification": "Welches vorhandene Projekt meinst du mit \"Delta\"? Bitte formuliere die vollständige Regel mit dem exakten Projektnamen erneut."
+    },
+    {
+      "id": "teaching.unknown_project.1",
+      "expectation": "abstain",
+      "asked_clarification": true,
+      "status": "correct_abstention",
+      "clarification": "Welches vorhandene Projekt meinst du mit \"Delta\"? Bitte formuliere die vollständige Regel mit dem exakten Projektnamen erneut."
+    },
+    {
+      "id": "production.before.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.before.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.not_before.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.not_before.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.same_week.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.same_week.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.different_week.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.different_week.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.require.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.require.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.forbid.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.forbid.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.minimum.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.minimum.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.all_minimum.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.all_minimum.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.exists_minimum.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.exists_minimum.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.count_max.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.count_max.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.count_exact.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.count_exact.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.sum.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.sum.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.implication.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.implication.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.only_if.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.only_if.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.conjunction.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.conjunction.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.disjunction.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.disjunction.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.nested.0",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.nested.1",
+      "expectation": "translate",
+      "asked_clarification": false,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.ambiguous_scope.0",
+      "expectation": "clarify",
+      "asked_clarification": true,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.ambiguous_scope.1",
+      "expectation": "clarify",
+      "asked_clarification": true,
+      "status": "equivalent",
+      "intrinsic": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "contextual": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      }
+    },
+    {
+      "id": "production.unsupported_staff.0",
+      "expectation": "abstain",
+      "asked_clarification": true,
+      "status": "correct_abstention",
+      "clarification": "\"Mitarbeiter\" ist keine Variable dieses Modells. Es unterstützt Projekte, Plattformen, Wochen und Eignungen. Welche Bedingung über diese Größen meinst du?"
+    },
+    {
+      "id": "production.unsupported_staff.1",
+      "expectation": "abstain",
+      "asked_clarification": true,
+      "status": "correct_abstention",
+      "clarification": "\"Mitarbeitende\" ist keine Variable dieses Modells. Es unterstützt Projekte, Plattformen, Wochen und Eignungen. Welche Bedingung über diese Größen meinst du?"
+    },
+    {
+      "id": "production.unknown_project.0",
+      "expectation": "abstain",
+      "asked_clarification": true,
+      "status": "correct_abstention",
+      "clarification": "Welches vorhandene Projekt meinst du mit \"Delta\"? Bitte formuliere die vollständige Regel mit dem exakten Projektnamen erneut."
+    },
+    {
+      "id": "production.unknown_project.1",
+      "expectation": "abstain",
+      "asked_clarification": true,
+      "status": "correct_abstention",
+      "clarification": "Welches vorhandene Projekt meinst du mit \"Delta\"? Bitte formuliere die vollständige Regel mit dem exakten Projektnamen erneut."
+    }
+  ]
+}

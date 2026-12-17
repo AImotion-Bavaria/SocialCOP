@@ -5,3 +5,9 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+domain-knowledge.json
+second-brain/
+/**/pip-build-tracker-*/
+/**/pip-ephem-wheel-cache-*/
+/**/pip-wheel-*/
+/knowledge-test-temp/

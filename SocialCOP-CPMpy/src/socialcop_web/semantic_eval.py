@@ -13,6 +13,8 @@ def compare_rule(scenario, rule, allowed_assignments, *, contextual=False, timeo
     comparison also includes existing rules, compatibility and capacities.
     UNKNOWN is never treated as an equivalence proof.
     """
+    if scenario.get('planning', {}).get('mode') == 'daily':
+        raise ValueError('Die archivierte Wahrheitstabelle erwartet genau einen Slot pro Projekt und unterstuetzt keine Tagesplaene.')
     base, assigned, _, _, _ = build_model(scenario)
     n, m = assigned.shape
     selected = intvar(0, m - 1, shape=n, name="reference_slot")

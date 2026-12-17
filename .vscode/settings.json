@@ -1,12 +1,12 @@
 {
     "python.analysis.extraPaths": [
-        "./src/runners",
-        "./src/util"
+        "./SocialCOP-MiniZinc/src/runners",
+        "./SocialCOP-MiniZinc/src/util"
     ],
     "python.testing.unittestArgs": [
         "-v",
         "-s",
-        "./test",
+        "./SocialCOP-MiniZinc/test",
         "-p",
         "*_test.py"
     ],

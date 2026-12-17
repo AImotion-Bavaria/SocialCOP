@@ -7,8 +7,9 @@ from functools import reduce
 from operator import mul
 from typing import Any
 
-from cpmpy import Model, boolvar, min as cp_min
+from cpmpy import Model, all as cp_all, boolvar, min as cp_min
 
+from socialcop_cpmpy import mcs, mus
 from socialcop_cpmpy.social import envy_free_constraints
 from .constraints import compile_rules
 
@@ -64,6 +65,9 @@ def _validate(payload: dict[str, Any]) -> None:
 
 
 def _build(payload: dict[str, Any]) -> tuple[Any, list[Any], list[list[Any]], list[ConstraintGroup]]:
+    from .daily import day_slots, build_daily
+    if day_slots(payload) is not None:
+        return build_daily(payload, ConstraintGroup)
     participants = payload["participants"]
     resources = payload["resources"]
     assigned = boolvar(shape=(len(participants), len(resources)), name="assigned")
@@ -146,23 +150,45 @@ def _constraints(groups: list[ConstraintGroup]) -> list[Any]:
     return [constraint for group in groups for constraint in group.constraints]
 
 
-def _is_satisfiable(groups: list[ConstraintGroup]) -> bool:
-    return bool(Model(_constraints(groups)).solve(solver="ortools"))
+def _constraint_priority(group):
+    kind = group.key.split(":", 1)[0]
+    if kind in {"minimum-utility", "envy-free"}:
+        return "fair"
+    if kind in {"custom", "lock"}:
+        return "soft"
+    return "hard"
+
+
+def _explanation_inputs(groups):
+    selectors = boolvar(shape=(len(groups),), name="explain_rule")
+    by_selector = dict(zip(selectors, groups))
+    candidates = {"soft": [], "fair": [], "hard": []}
+    for selector, group in by_selector.items():
+        candidates[_constraint_priority(group)].append(selector)
+    definitions = [selector.implies(cp_all(group.constraints)) for selector, group in by_selector.items()]
+    return candidates["soft"], candidates["fair"], candidates["hard"], definitions, by_selector
+
+
+def constraint_overview(payload):
+    """Describe the constraint groups used by the current solver model."""
+    _, _, _, _, groups = build_model(payload)
+    overview = {"soft": [], "fair": [], "hard": []}
+    for group in groups:
+        overview[_constraint_priority(group)].append({"id": group.key, "description": group.description})
+    return overview
 
 
 def _minimal_conflict(groups: list[ConstraintGroup]) -> list[dict[str, str]]:
-    """Compute a deletion-based irreducible unsatisfiable subset of named groups."""
-    core = list(groups)
-    # Work backwards so concrete locks/counterfactual wishes are retained before
-    # generic assignment and capacity rules. This yields more direct human-facing
-    # explanations when several different MUSes exist.
-    index = len(core) - 1
-    while index >= 0:
-        candidate = core[:index] + core[index + 1 :]
-        if candidate and not _is_satisfiable(candidate):
-            core = candidate
-        index -= 1
-    return [{"id": group.key, "description": group.description} for group in core]
+    """Find a layered MUS and include the fixed rules that witness the conflict."""
+    soft, fair, hard, definitions, by_selector = _explanation_inputs(groups)
+    fixed = definitions + hard
+    core = mus(soft, fair, fixed)
+    background = hard + fair if Model(fixed + fair).solve(solver="ortools") else hard
+    conflict = set(core + mus(background, [], definitions + core))
+    return [
+        {"id": group.key, "description": group.description}
+        for selector, group in by_selector.items() if selector in conflict
+    ]
 
 
 def _objective(model: Model, objective: str, utilities: list[Any]) -> None:
@@ -210,24 +236,25 @@ def _objective_value(objective: str, metrics: dict[str, Any]) -> int:
 
 
 def _minimal_correction(groups: list[ConstraintGroup]) -> list[dict[str, str]]:
-    """Return one MCS as the complement of a greedily constructed MSS."""
-    satisfiable_subset: list[ConstraintGroup] = []
-    correction: list[ConstraintGroup] = []
-    for group in groups:
-        candidate = satisfiable_subset + [group]
-        if _is_satisfiable(candidate):
-            satisfiable_subset = candidate
-        else:
-            correction.append(group)
+    """Find a correction with technical rules and the requested outcome fixed."""
+    soft, fair, hard, definitions, by_selector = _explanation_inputs(groups)
+    fixed = definitions + hard
+    if not Model(fixed).solve(solver="ortools"):
+        return []
+    correction = set(mcs(soft, fair, fixed))
     return [
-        {"id": group.key, "description": f"Regel lockern oder entfernen: {group.description}"}
-        for group in correction
+        {"id": group.key, "description": group.description}
+        for selector, group in by_selector.items() if selector in correction
     ]
 
 
 def build_model(payload: dict[str, Any]) -> tuple[Model, Any, list[Any], list[list[Any]], list[ConstraintGroup]]:
     """Build the same CPMpy model for solving and native model export."""
     _validate(payload)
+    from .intent_rules import review_intents, IntentReviewRequired
+    reviews = review_intents(payload)
+    if any(review['status'] != 'equivalent_in_context' for review in reviews):
+        raise IntentReviewRequired(reviews)
     assigned, utilities, shares, groups = _build(payload)
     model = Model(_constraints(groups))
     _objective(model, payload.get("objective", "utilitarian"), utilities)
@@ -236,7 +263,11 @@ def build_model(payload: dict[str, Any]) -> tuple[Model, Any, list[Any], list[li
 
 def solve_allocation(payload: dict[str, Any]) -> dict[str, Any]:
     """Solve an allocation and return metrics plus stakeholder-facing explanations."""
-    model, assigned, utilities, shares, groups = build_model(payload)
+    from .intent_rules import IntentReviewRequired
+    try:
+        model, assigned, utilities, shares, groups = build_model(payload)
+    except IntentReviewRequired as exc:
+        return {'status': 'needs_clarification', 'message': str(exc), 'intent_reviews': exc.reviews}
 
     if not model.solve(solver="ortools"):
         return {
@@ -249,6 +280,9 @@ def solve_allocation(payload: dict[str, Any]) -> dict[str, Any]:
     participants = payload["participants"]
     resources = payload["resources"]
     matrix = [[bool(assigned[i, j].value()) for j in range(len(resources))] for i in range(len(participants))]
+    if payload.get('planning', {}).get('mode') == 'daily':
+        from .daily import daily_result
+        return daily_result(payload, matrix, _metric_values, groups)
     utility_values = [int(utility.value()) for utility in utilities]
     preferences = [participant["preferences"] for participant in participants]
     original_metrics = _metric_values(utility_values, preferences)

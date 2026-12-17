@@ -1,0 +1,67 @@
+{
+  "model": "llama3.2:3b",
+  "scope": "Three hand-authored development smoke checks; no accuracy estimate.",
+  "observations": [
+    {
+      "question": "Bitte reserviere fuer Alpha ausschliesslich das Labor in KW 30.",
+      "rule": {
+        "type": "expression",
+        "expression": {
+          "op": "and",
+          "args": [
+            {
+              "op": "assigned",
+              "project": "Alpha",
+              "resources": [
+                "Labor KW 30"
+              ]
+            },
+            {
+              "op": "not",
+              "arg": {
+                "op": "assigned",
+                "project": "Alpha",
+                "resources": [
+                  "Auto KW 30"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "proof": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "elapsed_seconds": 8.51
+    },
+    {
+      "question": "Fuer Beta soll die zugeteilte Plattform eine Bewertung von wenigstens acht Punkten haben.",
+      "rule": {
+        "type": "expression",
+        "expression": {
+          "op": "ge",
+          "left": {
+            "op": "utility",
+            "project": "Beta"
+          },
+          "right": {
+            "op": "int",
+            "value": 8
+          }
+        }
+      },
+      "proof": {
+        "equivalent": true,
+        "status": "proved_for_instance"
+      },
+      "elapsed_seconds": 0.79
+    },
+    {
+      "question": "Eine Zuteilung von Labor KW 31 an Alpha setzt voraus, dass Beta zeitlich vor Alpha eingeplant ist.",
+      "status": "clarification",
+      "clarification": "Was bedeutet \"zeitlich vor\"? Soll es eine bestimmte Woche oder ein bestimmtes Zeitfenster sein? Gibt es eine bestimmte Dauer, die zwischen den Projekten liegen muss?",
+      "elapsed_seconds": 2.03
+    }
+  ]
+}

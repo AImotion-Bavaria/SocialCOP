@@ -22,7 +22,8 @@ def scope_evidence(question, scenario, history=(), *, timeout=3.0):
     """Compare within all current hard constraints, excluding the objective.
 
     Only UNSAT proves absence of a distinguishing assignment. No rule or scenario
-    is modified. The caller must still obtain an explicit scope selection.
+    is modified. The caller must obtain an explicit selection, or explicitly
+    retain an unresolved intent and revalidate equivalence on every solve.
     """
     unresolved = platform_count(question, scenario, history)
     if not unresolved or not unresolved['clarification'] or unresolved.get('options') != OPTIONS:
@@ -75,7 +76,7 @@ def scope_evidence(question, scenario, history=(), *, timeout=3.0):
             return {'status': 'baseline_infeasible', 'message': 'Bereits das bestehende Modell ist unerfüllbar. Deshalb lässt sich kein zulässiges Vergleichsbeispiel zeigen. Die Mehrdeutigkeit bleibt offen.'}
         if baseline_status not in (ExitStatus.FEASIBLE, ExitStatus.OPTIMAL):
             return unknown
-        return {'status': 'equivalent_in_context', 'message': 'Unter den aktuellen Regeln erlauben beide Bedeutungen dieselben Belegungen. Nach späteren Modelländerungen können sie sich unterscheiden. Bitte wähle trotzdem den beabsichtigten Zeitumfang; es wird nichts automatisch ausgewählt.'}
+        return {'status': 'equivalent_in_context', 'message': 'Unter den aktuellen Regeln erlauben beide Bedeutungen dieselben Belegungen. Nach späteren Modelländerungen können sie sich unterscheiden. Wähle den Zeitumfang oder speichere die Bedeutung ausdrücklich als offen. Eine offene Bedeutung wird vor jeder Berechnung erneut geprüft; es wird nichts automatisch ausgewählt.'}
     except Exception:
         # Evidence is optional; solver/compiler failure must not invent a witness
         # or fall through to an automatic interpretation.

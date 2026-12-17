@@ -57,7 +57,8 @@ def test_existing_rule_can_mask_difference_but_never_selects_scope():
     assert response['status'] == 'needs_clarification'
     assert response['scope_evidence']['status'] == 'equivalent_in_context'
     assert 'rule' not in response
-    assert response['options'] == OPTIONS
+    assert response['options'][:2] == OPTIONS
+    assert len(response['options']) == 3  # Explicitly defer without selecting a meaning.
 
 
 def test_witness_preserves_locks_compatibility_and_custom_rules():
@@ -111,7 +112,8 @@ def test_answer_is_explicit_and_does_not_apply_or_modify_model(monkeypatch):
         proposal = chat.propose_constraint(QUESTION, payload, [{'question': first['question'], 'answer': option}])
         assert proposal['status'] == 'proposal'
         assert proposal['feasible']
-        assert proposal['rule']['expression']['op'] == ('and' if option == OPTIONS[0] else 'le')
+        assert proposal['rule']['scope'] == ('weekly' if option == OPTIONS[0] else 'total')
+        assert proposal['rule']['type'] == 'intent'
     assert payload == original
 
 

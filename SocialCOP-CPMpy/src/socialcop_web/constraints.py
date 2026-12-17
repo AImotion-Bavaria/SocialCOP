@@ -1,5 +1,6 @@
 """Validated rule language translated to CPMpy expressions, never Python code."""
 from .expressions import compile_expression
+from .intent_rules import resolve_intent, describe_intent
 
 
 def rule_schema(payload):
@@ -24,6 +25,9 @@ def rule_schema(payload):
 
 
 def validate_rule(rule, payload):
+    if isinstance(rule, dict) and rule.get('type') == 'intent':
+        validate_rule(resolve_intent(rule, payload), payload)
+        return rule
     if isinstance(rule, dict) and rule.get("type") == "expression":
         if set(rule) != {"type", "expression"}:
             raise ValueError("Eine flexible Regel braucht genau type und expression.")
@@ -56,6 +60,8 @@ def validate_rule(rule, payload):
 
 
 def describe_rule(rule, payload=None):
+    if rule['type'] == 'intent':
+        return describe_intent(rule)
     if rule["type"] == "expression":
         return compile_expression(rule["expression"], payload)[1]
     project = rule["participant"]
@@ -73,14 +79,30 @@ def compile_rules(payload, assigned):
         raise ValueError("Hoechstens 50 zusaetzliche Regeln sind erlaubt.")
     for index, rule in enumerate(rules):
         validate_rule(rule, payload)
+        if rule['type'] == 'intent':
+            expression, _ = compile_expression(resolve_intent(rule, payload)['expression'], payload, assigned)
+            yield f'custom:{index}', describe_intent(rule), (expression,)
+            continue
         if rule["type"] == "expression":
             expression, description = compile_expression(rule["expression"], payload, assigned)
             yield f"custom:{index}", description, (expression,)
             continue
         i = next(i for i, p in enumerate(payload["participants"]) if p["name"] == rule["participant"])
         if rule["type"] == "minimum_utility":
+            if payload.get('planning', {}).get('mode') == 'daily':
+                from .daily import day_slots
+                for day, indices in day_slots(payload).items():
+                    expression = sum(payload['participants'][i]['preferences'][j] * assigned[i, j]
+                                     for j in indices) >= rule['minimum']
+                    yield f'custom:{index}:{day}', describe_rule(rule) + f' Am {day}.', (expression,)
+                continue
             expression = sum(value * assigned[i, j] for j, value in enumerate(payload["participants"][i]["preferences"])) >= rule["minimum"]
         else:
             slots = [j for j, r in enumerate(payload["resources"]) if r["name"] in rule["resources"]]
+            if rule['type'] == 'require' and payload.get('planning', {}).get('mode') == 'daily':
+                for day in dict.fromkeys(payload['resources'][j]['day'] for j in slots):
+                    expression = sum(assigned[i, j] for j in slots if payload['resources'][j]['day'] == day) == 1
+                    yield f'custom:{index}:{day}', describe_rule(rule) + f' Am {day}.', (expression,)
+                continue
             expression = sum(assigned[i, j] for j in slots) == (1 if rule["type"] == "require" else 0)
         yield f"custom:{index}", describe_rule(rule), (expression,)

@@ -2,7 +2,7 @@
     "folders": [
         {
             "name": "SocialCOP (MiniZinc)",
-            "path": "."
+            "path": "SocialCOP-MiniZinc"
         },
         {
             "name": "SocialCOP (CPMpy)",
@@ -11,6 +11,8 @@
     ],
     "settings": {
         "python.analysis.extraPaths": [
+            "${workspaceFolder:SocialCOP (MiniZinc)}/src/runners",
+            "${workspaceFolder:SocialCOP (MiniZinc)}/src/util",
             "${workspaceFolder:SocialCOP (CPMpy)}/src"
         ]
     }

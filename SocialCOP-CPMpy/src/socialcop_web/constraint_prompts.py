@@ -2,7 +2,15 @@
 import json
 import re
 
-PROMPT_VERSION = "constraint-v3.1"
+PROMPT_VERSION = "constraint-v4"
+
+
+def conditional_requirement(question):
+    """Detect necessary conditions as well as ordinary leading conditionals."""
+    if re.search(r'genau dann|dann und nur dann|if and only if', question, re.I):
+        return False  # Equivalence needs both directions, not one implication.
+    return bool(re.match(r'\s*(wenn|falls|sofern|if|only if)\b', question, re.I)
+                or re.search(r'\bnur\b[^.!?;]*\bwenn\b|\bonly if\b|\bsetzt voraus\b', question, re.I))
 
 
 def examples(question):
@@ -18,8 +26,8 @@ def examples(question):
     def assigned(): return {"op": "assigned", "project": "Projekt Rot", "resources": ["Labor KW 21"]}
     def cmp(op, left, right): return {"op": op, "left": left, "right": right}
     samples = [
-        (r"nur\s+wenn", "Projekt Rot darf Labor KW 21 nur erhalten, wenn Projekt Blau vorher stattfindet.", {"op": "implies", "if": assigned(), "then": cmp("lt", week("Projekt Blau"), week("Projekt Rot"))}),
-        (r"nur\s+wenn", "Nur wenn Projekt Blau vor Projekt Rot stattfindet, darf Projekt Rot Labor KW 21 erhalten.", {"op": "implies", "if": assigned(), "then": cmp("lt", week("Projekt Blau"), week("Projekt Rot"))}),
+        (r"nur\b.*\bwenn|only if", "Projekt Rot darf Labor KW 21 nur erhalten, wenn Projekt Blau vorher stattfindet.", {"op": "implies", "if": assigned(), "then": cmp("lt", week("Projekt Blau"), week("Projekt Rot"))}),
+        (r"nur\b.*\bwenn|only if", "Nur wenn Projekt Blau vor Projekt Rot stattfindet, darf Projekt Rot Labor KW 21 erhalten.", {"op": "implies", "if": assigned(), "then": cmp("lt", week("Projekt Blau"), week("Projekt Rot"))}),
         (r"genau|anzahl", "Genau ein Projekt muss insgesamt Labor nutzen, unabhaengig von der Woche.", cmp("eq", {"op": "count", "projects": catalog["projects"], "resources": ["Labor KW 20", "Labor KW 21"]}, num(1))),
         (r"genau|anzahl", "Die Anzahl der Projekte auf Fahrzeug ueber den ganzen Planungshorizont muss genau zwei sein.", cmp("eq", {"op": "count", "projects": catalog["projects"], "resources": ["Fahrzeug KW 20", "Fahrzeug KW 21"]}, num(2))),
         (r"nicht|verbot", "Projekt Rot darf Labor in KW 21 nicht nutzen.", {"op": "not", "arg": assigned()}),
