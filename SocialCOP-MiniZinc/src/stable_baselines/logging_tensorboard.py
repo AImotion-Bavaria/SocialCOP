@@ -21,4 +21,4 @@ class TensorboardCallback(BaseCallback):
         return True
 
 
-model.learn(50000, callback=TensorboardCallback())
+#model.learn(50000, callback=TensorboardCallback())

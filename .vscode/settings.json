@@ -1,7 +1,8 @@
 {
     "python.analysis.extraPaths": [
         "./SocialCOP-MiniZinc/src/runners",
-        "./SocialCOP-MiniZinc/src/util"
+        "./SocialCOP-MiniZinc/src/util",
+        "./SocialCOP-MiniZinc/src/stable_baselines"
     ],
     "python.testing.unittestArgs": [
         "-v",

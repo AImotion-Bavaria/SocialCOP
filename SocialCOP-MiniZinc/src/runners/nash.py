@@ -12,17 +12,24 @@ def nash_objective(instance : Instance, social_mapper):
     instance.add_string(f"var int: {NASH_OBJECTIVE};")
     instance.add_string(f"constraint {NASH_OBJECTIVE} = product({social_mapper[UTILITY_ARRAY]});")
 
-def optimize_nash_objective(instance : Instance, social_mapper = None):
+def optimize_nash_objective(instance: Instance, social_mapper=None):
     instance.add_string(f"solve maximize {NASH_OBJECTIVE};")
+
+
+def optimize_weighted_nash(instance: Instance, social_mapper):
+    instance.add_string(f"array[{social_mapper[AGENTS_ARRAY]}] of int: weights;")
+    instance.add_string(f"var int: total_weight = sum(a in {social_mapper[AGENTS_ARRAY]}) ({social_mapper[UTILITY_ARRAY]}[a] * weights[a]);")
+    instance.add_string(f"solve maximize ({NASH_OBJECTIVE} + 1000*total_weight);")
+
 
 def get_better_nash(instance : Instance, res : Result, social_mapper = None):
     # enforce that the next solution needs to be better than the current one
     instance.add_string(f"constraint {NASH_OBJECTIVE} > {res[NASH_OBJECTIVE]};")
 
-def prepare_nash_runner(social_mapping):
+def prepare_nash_runner(social_mapping, use_weights=False):
     simple_runner = SimpleRunner(social_mapping)
     simple_runner.add(nash_objective)
-    simple_runner.add(optimize_nash_objective)
+    simple_runner.add(optimize_weighted_nash if use_weights else optimize_nash_objective)
     return simple_runner
 
 if __name__ == "__main__":
@@ -44,7 +51,7 @@ if __name__ == "__main__":
     # insert all decision variables to calculate the utilitarian objective for this model
     simple_runner.add(nash_objective)
     # actually optimize for the utilitarian objective
-    simple_runner.add(optimize_nash_objective)
+    simple_runner.add(optimize_weighted_nash if use_weights else optimize_nash_objective)
     result = simple_runner.run(social_selection_model, gecode)
     print(result["selected"])
 

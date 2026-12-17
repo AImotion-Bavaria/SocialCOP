@@ -225,11 +225,13 @@ class GiniEnv(gym.Env):
     def gini_env(self, action):
         return np.clip(-100 * self.gini_index + sum(self.observation["received"]) + sum(self.observation["valuation"]), -10000, 10000)
 
-def test(file_dir, log_dir, models_dir, method, iterations=100, start=[[[2, 2, 2], [3, 3, 1], [1, 1, 4], [1, 2, 3], [1, 1, 5]],
-                    [[5, 5, 5], [3, 3, 1], [1, 1, 4], [1, 3, 2], [1, 1, 5]],
-                    [[5, 1, 3], [3, 5, 1], [2, 4, 1], [2, 3, 4], [2, 4, 1]],
-                    [[5, 3, 1], [1, 5, 2], [3, 2, 2], [2, 3, 1], [5, 5, 1]],
-                    [[3, 5, 4], [2, 1, 4], [1, 1, 5], [2, 5, 1], [1, 1, 3]]], model_name=PPO):
+def test(file_dir, log_dir, models_dir, method, iterations=100, start=[
+        [[2, 2, 2], [3, 3, 1], [1, 1, 4], [1, 2, 3], [1, 1, 5]],
+        [[5, 5, 5], [3, 3, 1], [1, 1, 4], [1, 3, 2], [1, 1, 5]],
+        [[5, 1, 3], [3, 5, 1], [2, 4, 1], [2, 3, 4], [2, 4, 1]],
+        [[5, 3, 1], [1, 5, 2], [3, 2, 2], [2, 3, 1], [5, 5, 1]],
+        [[0, 0, 0], [5, 5, 0], [5, 5, 0], [0, 0, 0], [5, 5, 0]]
+    ], model_name=PPO):
     """
     Test the trained model.
 
@@ -252,7 +254,7 @@ def test(file_dir, log_dir, models_dir, method, iterations=100, start=[[[2, 2, 2
         obs, reward, done, info = env.step(action)
         print(f' reward:{reward} Predicted action: {action} received: {info[-1]["received"]}, valuation: {info[-1]["valuation"]} value: {info[-1]["value"]}') 
         writer.add_scalar("Test/Reward", reward, step)
-        writer.add_scalar("Test/Gini_Index", calculate_gini(info["valuation"]), step)
+        writer.add_scalar("Test/Gini_Index", calculate_gini(info[-1]["valuation"]), step)
         writer.add_scalar("Test/Sum_rec", info[-1]["sum_rec"], step)
         writer.add_scalar("Test/Valuation", sum(info[-1]["valuation"]), step)
         env.render()
@@ -271,11 +273,13 @@ def train(method, logdir, models_dir, timesteps=1000000):
     models_dir (str): Directory to save models.
     timesteps (int): Number of timesteps to train the model.
     """
-    env = DummyVecEnv([lambda: GiniEnv(grid_size=5, render_mode='console', start=[[[2, 2, 2], [3, 3, 1], [1, 1, 4], [1, 2, 3], [1, 1, 5]],
-                    [[5, 5, 5], [3, 3, 1], [1, 1, 4], [1, 3, 2], [1, 1, 5]],
-                    [[5, 1, 3], [3, 5, 1], [2, 4, 1], [2, 3, 4], [2, 4, 1]],
-                    [[5, 3, 1], [1, 5, 2], [3, 2, 2], [2, 3, 1], [5, 5, 1]],
-                    [[3, 5, 4], [2, 1, 4], [1, 1, 5], [2, 5, 1], [1, 1, 3]]], method=method)], start_method="fork")
+    env = DummyVecEnv([lambda: GiniEnv(grid_size=5, render_mode='console', start=[
+        [[2, 2, 2], [3, 3, 1], [1, 1, 4], [1, 2, 3], [1, 1, 5]],
+        [[5, 5, 5], [3, 3, 1], [1, 1, 4], [1, 3, 2], [1, 1, 5]],
+        [[5, 1, 3], [3, 5, 1], [2, 4, 1], [2, 3, 4], [2, 4, 1]],
+        [[5, 3, 1], [1, 5, 2], [3, 2, 2], [2, 3, 1], [5, 5, 1]],
+        [[0, 0, 0], [5, 5, 0], [5, 5, 0], [0, 0, 0], [5, 5, 0]]
+    ], method=method)], start_method="fork")
     model = PPO('MultiInputPolicy', env, verbose=1, ent_coef=0.1, tensorboard_log=logdir)
     model.learn(total_timesteps=timesteps, tb_log_name="train_test", callback=TensorboardCallback())
     model.save(models_dir)
@@ -310,11 +314,13 @@ def objective(trial: optuna.Trial, method: str) -> float:
     file_dir = f"src/stable_baselines/agents/models/best_model_{method}.zip"
     logdir = f"src/stable_baselines/logs/{method}"
 
-    env = DummyVecEnv([lambda: GiniEnv(grid_size=5, render_mode='console', start=[[[2, 2, 2], [3, 3, 1], [1, 1, 4], [1, 2, 3], [1, 1, 5]],
-                    [[5, 5, 5], [3, 3, 1], [1, 1, 4], [1, 3, 2], [1, 1, 5]],
-                    [[5, 1, 3], [3, 5, 1], [2, 4, 1], [2, 3, 4], [2, 4, 1]],
-                    [[5, 3, 1], [1, 5, 2], [3, 2, 2], [2, 3, 1], [5, 5, 1]],
-                    [[3, 5, 4], [2, 1, 4], [1, 1, 5], [2, 5, 1], [1, 1, 3]]], method=method, models_dir=models_dir, file_dir=file_dir, log_dir=logdir)])
+    env = DummyVecEnv([lambda: GiniEnv(grid_size=5, render_mode='console', start=[
+        [[2, 2, 2], [3, 3, 1], [1, 1, 4], [1, 2, 3], [1, 1, 5]],
+        [[5, 5, 5], [3, 3, 1], [1, 1, 4], [1, 3, 2], [1, 1, 5]],
+        [[5, 1, 3], [3, 5, 1], [2, 4, 1], [2, 3, 4], [2, 4, 1]],
+        [[5, 3, 1], [1, 5, 2], [3, 2, 2], [2, 3, 1], [5, 5, 1]],
+        [[0, 0, 0], [5, 5, 0], [5, 5, 0], [0, 0, 0], [5, 5, 0]]
+    ], method=method, models_dir=models_dir, file_dir=file_dir, log_dir=logdir)])
 
     kwargs = DEFAULT_HYPERPARAMS.copy()
     kwargs.update(ppo_hyper_params(trial))
@@ -322,11 +328,13 @@ def objective(trial: optuna.Trial, method: str) -> float:
 
     model = PPO("MultiInputPolicy", env, verbose=0, **kwargs)
 
-    eval_envs = DummyVecEnv([lambda: GiniEnv(grid_size=5, render_mode='console', start=[[[2, 2, 2], [3, 3, 1], [1, 1, 4], [1, 2, 3], [1, 1, 5]],
-                    [[5, 5, 5], [3, 3, 1], [1, 1, 4], [1, 3, 2], [1, 1, 5]],
-                    [[5, 1, 3], [3, 5, 1], [2, 4, 1], [2, 3, 4], [2, 4, 1]],
-                    [[5, 3, 1], [1, 5, 2], [3, 2, 2], [2, 3, 1], [5, 5, 1]],
-                    [[3, 5, 4], [2, 1, 4], [1, 1, 5], [2, 5, 1], [1, 1, 3]]], method=method, models_dir=models_dir, file_dir=file_dir, log_dir=logdir)])
+    eval_envs = DummyVecEnv([lambda: GiniEnv(grid_size=5, render_mode='console', start=[
+        [[2, 2, 2], [3, 3, 1], [1, 1, 4], [1, 2, 3], [1, 1, 5]],
+        [[5, 5, 5], [3, 3, 1], [1, 1, 4], [1, 3, 2], [1, 1, 5]],
+        [[5, 1, 3], [3, 5, 1], [2, 4, 1], [2, 3, 4], [2, 4, 1]],
+        [[5, 3, 1], [1, 5, 2], [3, 2, 2], [2, 3, 1], [5, 5, 1]],
+        [[0, 0, 0], [5, 5, 0], [5, 5, 0], [0, 0, 0], [5, 5, 0]]
+    ], method=method, models_dir=models_dir, file_dir=file_dir, log_dir=logdir)])
 
     eval_callback = EvalCallback(
         eval_envs,

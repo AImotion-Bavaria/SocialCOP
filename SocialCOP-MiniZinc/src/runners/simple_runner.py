@@ -9,19 +9,22 @@ from util.social_mapping_reader import read_social_mapping
 from util.mzn_debugger import create_debug_folder, log_and_debug_generated_files
 
 class SimpleRunner:
-    def __init__(self, social_mapping) -> None:
+    def __init__(self, social_mapping, experiment=None) -> None:
         self.model = []   # a list of functions applied before solving
         self.on_result = [] # a list of functions applied after seeing a result
         self.debug = False
+        self.experiment = experiment
         self.debug_dir = None
         self.social_mapping = social_mapping
         self.timeout = None
 
-    def run(self, model, solver = Solver.lookup("gecode")):
+    def run(self, model, solver=Solver.lookup("gecode"), *, weights=None):
         self.instance = Instance(solver, model)
         self.mzn_model = model 
         with self.instance.branch() as child:
             self.presolve_hook(child)
+            if weights is not None:
+                child["weights"] = weights
             # immediately before solving, log this model
             if self.debug:
                     log_and_debug_generated_files(child, "simple_runner_child", 0, self.debug_dir)
@@ -44,8 +47,12 @@ class SimpleRunner:
         self.model.append(presolve_handler)
 
     def presolve_hook(self, instance):
-        for handler in self.model:
-            handler(instance, self.social_mapping)
+        if self.experiment is not None:
+            for handler in self.model:
+                handler(instance, self.social_mapping, self.experiment)
+        else:
+            for handler in self.model:
+                handler(instance, self.social_mapping)
 
     def on_result_hook(self, instance, result):
         for handler in self.on_result:

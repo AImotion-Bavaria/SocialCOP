@@ -13,6 +13,7 @@
         "python.analysis.extraPaths": [
             "${workspaceFolder:SocialCOP (MiniZinc)}/src/runners",
             "${workspaceFolder:SocialCOP (MiniZinc)}/src/util",
+            "${workspaceFolder:SocialCOP (MiniZinc)}/src/stable_baselines",
             "${workspaceFolder:SocialCOP (CPMpy)}/src"
         ]
     }

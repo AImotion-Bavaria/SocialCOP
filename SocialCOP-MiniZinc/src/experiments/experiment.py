@@ -8,6 +8,8 @@ class Experiment:
     problem: str
     path: str
     model_inst : tuple
+    iterations: int = 1
+    num_agents: int | None = None
 
     def get_identifier(self):
         ident = f"{self.problem}_{self.solver}_{self.configuration}_{ '_'.join(self.model_inst[1])}" 
@@ -25,15 +27,19 @@ def parse_json(filename):
     with open(filename, 'r') as file:
         data = json.load(file)
         
-        for problem_instance in data['problems']:
+        instances = data['train'] if 'train' in data else data['problems']
+        for problem_instance in instances:
             model = problem_instance['model']
             problem = problem_instance["problem"]
             path = problem_instance["path"]
             data_files = problem_instance['data']
+            iterations = problem_instance.get('iterations', 1)
+            num_agents = problem_instance.get('num_agents')
+
             
             for solver in data['solvers']:
                 for configuration in data['configurations']:
-                    experiment = Experiment(solver, configuration, problem, path, (model, data_files))
+                    experiment = Experiment(solver, configuration, problem, path, (model, data_files), iterations, num_agents)
                     experiments.append(experiment)
                         
     
