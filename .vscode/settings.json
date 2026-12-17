@@ -1,5 +1,8 @@
 {
     "python.analysis.extraPaths": [
+        "./SocialCOP-RL/src",
+        "./SocialCOP-CPMpy/src",
+        "./SocialCOP-MiniZinc/src",
         "./SocialCOP-MiniZinc/src/runners",
         "./SocialCOP-MiniZinc/src/util",
         "./SocialCOP-MiniZinc/src/stable_baselines"

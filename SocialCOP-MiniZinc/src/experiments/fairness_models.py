@@ -1,3 +1,4 @@
+import logging
 from datetime import timedelta
 import os
 import sys
@@ -32,7 +33,7 @@ def none(model: Model, social_mapping, solver: Solver, weights):
     #simple_runner.add(set_weights)
     simple_runner.timeout = TIME_LIMIT_EVAL
     result = simple_runner.run(model=model, solver=solver, weights=weights)
-    print("Result: ", result)
+    logging.debug("Result: %s", result)
     return result
 
 def rawls(model: Model, social_mapping, solver: Solver, weights):
@@ -41,7 +42,7 @@ def rawls(model: Model, social_mapping, solver: Solver, weights):
     #simple_runner.add(set_weights)
     simple_runner.timeout = TIME_LIMIT_EVAL
     result = simple_runner.run(model=model, solver=solver, weights=weights)
-    print("Result: ", result)
+    logging.debug("Result: %s", result)
     return result
 
 def utilitarian(model : Model, social_mapping : dict, solver : Solver, weights):
@@ -51,7 +52,7 @@ def utilitarian(model : Model, social_mapping : dict, solver : Solver, weights):
     simple_runner.timeout = TIME_LIMIT_EVAL
 
     result = simple_runner.run(weights=weights, model=model, solver=solver)
-    print("Result: ", result)
+    logging.debug("Result: %s", result)
     return result
 
 # everything that is associated to envy-freeness has to be a division problem
@@ -64,7 +65,7 @@ def utilitarian_envy_free(model : Model, social_mapping : dict, solver : Solver,
     simple_runner.timeout = TIME_LIMIT_EVAL
 
     result = simple_runner.run(weights=weights, model=model, solver=solver)
-    print("Result: ", result)
+    logging.debug("Result: %s", result)
     return result
 
 def envy_min(model : Model, social_mapping : dict, solver : Solver, weights):
@@ -73,7 +74,7 @@ def envy_min(model : Model, social_mapping : dict, solver : Solver, weights):
     simple_runner = prepare_envy_min_runner(social_mapping, use_weights=True)
     simple_runner.timeout = TIME_LIMIT_EVAL
     result = simple_runner.run(weights=weights, model=model, solver=solver)
-    print("Result: ", result)
+    logging.debug("Result: %s", result)
     return result
 
 def envy_free(model : Model, social_mapping : dict, solver : Solver, weights):
@@ -82,7 +83,7 @@ def envy_free(model : Model, social_mapping : dict, solver : Solver, weights):
     simple_runner = prepare_envy_free_runner(social_mapping, use_weights=True)
     simple_runner.timeout = TIME_LIMIT_EVAL
     result = simple_runner.run(weights=weights, model=model, solver=solver)
-    print("Result: ", result)
+    logging.debug("Result: %s", result)
     return result
 
 def leximin(model: Model, social_mapping, solver: Solver, weights):
@@ -91,7 +92,7 @@ def leximin(model: Model, social_mapping, solver: Solver, weights):
     simple_runner.debug_dir = create_debug_folder(os.path.dirname(__file__))
     simple_runner.timeout = TIME_LIMIT_EVAL
     result = simple_runner.run(weights=weights, model=model, solver=solver)
-    print("Result: ", result)
+    logging.debug("Result: %s", result)
     return result
 
 def leximin_pareto(model: Model, social_mapping, solver: Solver, weights):
@@ -106,5 +107,5 @@ def leximin_pareto(model: Model, social_mapping, solver: Solver, weights):
     simple_runner.presolve_step += [pareto_tracker.write_previous_utilities]
     simple_runner.on_result += [pareto_tracker.update_previous_utilities]
     result = simple_runner.run(weights=weights, model=model, solver=solver)
-    print("Result: ", result)
+    logging.debug("Result: %s", result)
     return result

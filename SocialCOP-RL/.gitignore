@@ -1,0 +1,6 @@
+/.venv/
+/build/
+/dist/
+/checkpoints/
+*.egg-info/
+!README.md

@@ -4,3 +4,4 @@
 /src/experiments/trained_models/
 /src/stable_baselines/**/logs/
 /src/stable_baselines/**/models/
+/.venv-rl/

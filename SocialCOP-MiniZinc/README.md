@@ -104,6 +104,146 @@ The [agents](src/stable_baselines/agents/) share the MiniZinc models and runners
 Training logs, local databases and checkpoints are excluded from the working tree
 of the merge commit. Historical outputs remain in commit `b5efab9`.
 
+### Fairness by construction in PPO
+
+The [shared RL package](../SocialCOP-RL/README.md) provides the policies,
+environment, CPMpy default backend and cross-backend audits. The commands
+below remain available for the original MiniZinc experiments in this checkout.
+
+The [equivariant policy](../SocialCOP-RL/src/socialcop_rl/policy.py) treats each person as
+one row of the aligned `required`, `received` and `valuation` vectors.
+For any permutation matrix P, the Gaussian action law satisfies
+π(· | PX) = P₍*₎ π(· | X), where P₍*₎ permutes the action coordinates.
+The value estimate satisfies V(PX) = V(X).
+
+Each row uses the same encoder hᵢ = φ(xᵢ). The group context c is the mean
+of all hᵢ. The actor computes μᵢ = ψ(hᵢ, c) with a shared scorer and one
+learned standard deviation for every coordinate. The critic sees only c.
+Permuting rows preserves c and permutes the means for every choice of
+parameters. Independent samples can differ even for identical people.
+The guarantee covers the policy. Input features, reward design, rounding
+and solver tie-breaking still need separate evaluation for allocation fairness.
+
+From this directory with MiniZinc and Chuffed on PATH, use a separate environment.
+
+```powershell
+python -m venv .venv-rl
+.\.venv-rl\Scripts\python.exe -m pip install -r requirements-rl.txt
+.\.venv-rl\Scripts\python.exe -m unittest discover -s test_rl -v
+.\.venv-rl\Scripts\python.exe src/experiments/audit_equivariance.py
+```
+
+The [audit](src/experiments/audit_equivariance.py) compares standard PPO and
+the equivariant policy on four observations from the table assignment model.
+It reports maximum absolute errors across all 120 permutations before and
+after a four-step rollout and one PPO update (CPU, seed 42). The tolerance
+is 1e-5. This checks symmetry, not convergence or allocation quality.
+
+For a full Optuna experiment, run
+`python src/experiments/experiment_runner_normalized.py --equivariant`
+in the activated environment. Omitting the flag selects the original PPO
+architecture. The normalized runner uses fractions of the five weekdays
+for requested and received days. Observations describe the previous
+allocation, with zero initialization at reset.
+
+### Demand-aware allocation over several weeks
+
+The [training script](src/experiments/train_fair.py) runs a separate experiment
+with the bundled five-day desk model. From this directory, activate the RL
+environment above and put Chuffed, Gecode and MiniZinc on PATH.
+
+```powershell
+python src/experiments/train_fair.py --compare --steps 32 --seed 42 --save src/experiments/trained_models/fair_balanced_seed42.zip
+python src/experiments/train_fair.py --compare --reverse --evaluate src/experiments/trained_models/fair_balanced_seed42.zip
+python -m unittest discover -s test_rl -v
+```
+
+The new policy expects the current request as a fraction of five days,
+cumulative coverage in `received`, and the previous utility divided by its
+model-specific upper bound in `valuation`. Each episode visits every instance
+once, shuffled during training. Person indices must identify the same people
+throughout the episode. A person with no prior demand starts at full coverage.
+Surplus days cannot offset unmet demand in another week.
+
+The actor starts with a priority based on current demand and past shortfalls.
+It learns a correction using shared person features, group means and maxima.
+The critic has its own encoder. The training reward combines weekly fulfillment
+(50%), worst cumulative coverage (30%) and mean normalized utility (20%),
+then subtracts the fraction of person-days assigned beyond requests.
+
+The [solver](../SocialCOP-RL/src/socialcop_rl/backends/minizinc.py) first maximizes the lowest weekly
+utility, then the lowest cumulative coverage rounded down to whole percentage
+points. Among ties it maximizes weighted utility minus 200 per squared day of
+unmet demand per person. The coefficient equals the largest policy weight.
+The priorities are guaranteed for the current week only. The solver rejects
+results without a proof of optimality. A policy checkpoint alone does not
+include these constraints.
+
+Use the equal-weight run to isolate the effect of learned weights under the
+same solver rules. The original equivariant baseline uses its original reward,
+observations and solver. The four weeks are reused for evaluation. Reversing
+them tests sensitivity to ordering, not generalization to unseen instances.
+
+### Monotone priority for unmet demand
+
+Run `python src/experiments/train_fair.py --monotone --steps 32 --seed 42 --save src/experiments/trained_models/fair_monotone_seed42.zip`
+to train the optional [monotone policy](../SocialCOP-RL/src/socialcop_rl/policy.py). The
+default policy and its checkpoints remain available.
+
+Let dᵢ be current demand, cᵢ cumulative coverage and uᵢ the last utility.
+The actor computes a bias bᵢ and slope parameter sᵢ from (dᵢ, uᵢ) and
+permutation-invariant group summaries of these pairs. The Gaussian mean is
+
+    μᵢ = tanh(bᵢ + softplus(sᵢ) · 1[dᵢ > 0] · (1 − cᵢ)).
+
+Only the final term sees coverage. Holding demand, utility and all other
+inputs fixed gives
+
+    ∂μᵢ/∂cᵢ = −(1 − μᵢ²) · softplus(sᵢ) · 1[dᵢ > 0] ≤ 0.
+
+The other means are unchanged. The critic can use the full history features.
+The shared exploration scale preserves stochastic ordering. Clipping and
+integer conversion preserve weak ordering under identical noise. Independent
+draws may differ. The guarantee concerns the policy priority. Feasibility,
+higher-priority solver objectives and tie-breaking also affect actual days.
+The tests sweep 101 coverage levels per person before and after PPO training
+and after checkpoint reload, alongside all 120 permutations for five people.
+
+### Position-independent desk allocation
+
+`FairAllocationEnv.step` draws a fresh uniform permutation of people before
+every weekly solve. Each solver slot receives the corresponding policy weight,
+past demand and credited days. The [desk model](src/models/table_assignment/table_assignment_slots.mzn)
+looks up that person's preferences and maps both ends of each partner relation.
+The environment restores the original person order for the full desk schedule
+in `info["schedule"]`, received days, utilities and subsequent observations.
+The standard MiniZinc entry point uses the identity order.
+
+Let S be the solver, P a uniform random permutation, and x the complete
+person-indexed inputs. The returned allocation is P⁻¹ S(Px). For a relabeling Q,
+the permutation P Q is also uniform. Therefore the distribution of the
+allocation for Qx is the distribution for x with its people relabeled by Q.
+This assumes an equivariant policy, consistent relabeling of all data and
+solver behavior depending only on the remapped instance. Solver randomness
+must be independent of external identities. Numerical comparisons use a
+tolerance. The lottery does not sample all optimal schedules uniformly.
+
+The [one-desk audit](src/experiments/audit_positions.py) checks who actually
+gets Monday. Five people have identical preferences and each needs one day.
+Run from the MiniZinc project in the activated RL environment.
+
+```powershell
+python src/experiments/audit_positions.py
+```
+
+Pass `--model <trusted-checkpoint.zip>` to test a trained policy. With a
+deterministic solver, each person should win 24 of the 120 possible draws.
+The exhaustive audit uses `step_with_order` for replay. Use `step` for
+ordinary decisions. Set a seed once for repeatable experiments. Reusing the
+same seed at every reset repeats the lottery and can favor the same person.
+Relabeling people preserves selection probabilities. It need not pick the
+same winner on two independent draws or ensure equal counts in a short run.
+
 ### Mapping
 To connect your MiniZinc problem to the social choice building blocks, a social mapping file is required. It can be expressed using a JSON file. This file is required to map the fixed concepts to the respective names in your model formulation at hand. Required hooks like the array of agents taking part in the distribution, an array of utility decision variables, as well as the names of share functions and share utilities can therefore be named according to the underlying problem and do not need to be the same for all models.
 

@@ -1,0 +1,5 @@
+stable-baselines3==2.9.2
+torch==2.15.0
+minizinc[dzn]==0.10.0
+optuna
+tensorboard

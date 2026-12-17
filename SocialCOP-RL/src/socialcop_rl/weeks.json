@@ -1,0 +1,202 @@
+{
+  "0": {
+    "desks": 2,
+    "max_wfh": 5,
+    "requests": [
+      5,
+      0,
+      0,
+      0,
+      0
+    ],
+    "wanted": [
+      [
+        0
+      ],
+      [],
+      [],
+      [],
+      []
+    ],
+    "breaks": [
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "partners": [
+      [],
+      [],
+      [],
+      [],
+      []
+    ]
+  },
+  "1": {
+    "desks": 2,
+    "max_wfh": 4,
+    "requests": [
+      4,
+      1,
+      4,
+      1,
+      1
+    ],
+    "wanted": [
+      [
+        0
+      ],
+      [
+        0
+      ],
+      [
+        0
+      ],
+      [
+        0
+      ],
+      [
+        0
+      ]
+    ],
+    "breaks": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "partners": [
+      [],
+      [],
+      [],
+      [],
+      []
+    ]
+  },
+  "2": {
+    "desks": 2,
+    "max_wfh": 4,
+    "requests": [
+      4,
+      4,
+      4,
+      1,
+      1
+    ],
+    "wanted": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ],
+      [
+        4
+      ]
+    ],
+    "breaks": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "partners": [
+      [],
+      [],
+      [],
+      [],
+      []
+    ]
+  },
+  "3": {
+    "desks": 2,
+    "max_wfh": 4,
+    "requests": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wanted": [
+      [
+        0
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [],
+      [
+        0
+      ],
+      []
+    ],
+    "breaks": [
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "partners": [
+      [],
+      [],
+      [],
+      [],
+      []
+    ]
+  },
+  "one_desk": {
+    "desks": 1,
+    "max_wfh": 4,
+    "requests": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wanted": [
+      [
+        0
+      ],
+      [
+        0
+      ],
+      [
+        0
+      ],
+      [
+        0
+      ],
+      [
+        0
+      ]
+    ],
+    "breaks": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "partners": [
+      [],
+      [],
+      [],
+      [],
+      []
+    ]
+  }
+}

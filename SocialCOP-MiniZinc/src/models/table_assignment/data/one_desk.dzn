@@ -1,0 +1,9 @@
+% One desk per day. Each person must work on site at least once.
+% Everyone prefers Monday, so exactly one of five identical people gets it.
+Tables = {Table1};
+n_agents = 5;
+max_wfh_days = 4;
+wanted_days = [{Mon}, {Mon}, {Mon}, {Mon}, {Mon}];
+wanted_number_days = [{1}, {1}, {1}, {1}, {1}];
+wanted_breaks = [false, false, false, false, false];
+desired_partners = [{}, {}, {}, {}, {}];
