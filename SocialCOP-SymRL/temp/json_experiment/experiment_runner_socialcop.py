@@ -12,9 +12,9 @@ src = dirname(os.path.join(os.path.dirname(__file__), '../../../'))
 sys.path.append(src)
 
 # Import custom modules
-from stable_baselines.temp.json_experiment.experiment import Experiment, parse_json
-from stable_baselines.temp.json_experiment.utilitarian import prepare_utilitarian_runner
-from stable_baselines.temp.json_experiment.envy_freeness import (
+from temp.json_experiment.experiment import Experiment, parse_json
+from temp.json_experiment.utilitarian import prepare_utilitarian_runner
+from temp.json_experiment.envy_freeness import (
     prepare_envy_free_runner,
     prepare_envy_min_runner,
     ENVY_PAIRS,
@@ -22,17 +22,17 @@ from stable_baselines.temp.json_experiment.envy_freeness import (
     enforce_envy_freeness,
     SHARE_FUNCTION,
 )
-from stable_baselines.temp.json_experiment.simple_runner2 import SimpleRunner
-from stable_baselines.temp.json_experiment.leximin_runner import (
+from temp.json_experiment.simple_runner2 import SimpleRunner
+from temp.json_experiment.leximin_runner import (
     prepare_leximin_runner,
     LeximinRunner,
 )
-from stable_baselines.temp.json_experiment.pareto_runner import (
+from temp.json_experiment.pareto_runner import (
     ParetoRunner,
     pareto_only_nondom_mixin,
     ParetoUtilityTracker,
 )
-from stable_baselines.temp.json_experiment.rawls import prepare_rawls_runner
+from temp.json_experiment.rawls import prepare_rawls_runner
 from util.social_mapping_reader import read_social_mapping, UTILITY_ARRAY
 from util.mzn_debugger import create_debug_folder
 
@@ -51,7 +51,7 @@ import numpy as np
 
 # Define base and result directories
 base_dir = os.path.dirname(__file__)
-result_dir = os.path.join('src\\stable_baselines\\temp\\json_experiment\\results')
+result_dir = os.path.join('temp\\json_experiment\\results')
 
 # Constants
 FORCE_OVERRIDE = True  # Use cached versions if False
@@ -141,9 +141,9 @@ def calculate_gini(array):
     n = array.shape[0]  # Number of array elements
     return ((np.sum((2 * index - n - 1) * array)) / (n * np.sum(array)))  # Gini coefficient
 
-models_dir = "src\\stable_baselines\\temp\\models\\trained_mz"
-file_dir = "src\\stable_baselines\\temp\\models\\trained_mz.zip"
-logdir = "src\\stable_baselines\\temp\\logs"
+models_dir = "temp\\models\\trained_mz"
+file_dir = "temp\\models\\trained_mz.zip"
+logdir = "temp\\logs"
 
 if not os.path.exists(models_dir):
     os.makedirs(models_dir)
@@ -214,8 +214,8 @@ class GiniEnv(gym.Env):
         self.action=action
 
 
-        simple_agents = Model("src\\stable_baselines\\temp\\table_assignment_generic.mzn")
-       # simple_agents.add_file("src\\stable_baselines\\temp\\"+str(self.index%3)+"_"+self.start,parse_data=True)
+        simple_agents = Model("temp\\table_assignment_generic.mzn")
+       # simple_agents.add_file("temp\\"+str(self.index%3)+"_"+self.start,parse_data=True)
         gecode = Solver.lookup("gecode")
         #chuffed vergleich
         #agenten nach training permutieren --> experiment
@@ -228,14 +228,14 @@ class GiniEnv(gym.Env):
         with instance.branch() as inst:
             model = Model()
             base_dir = os.path.join(os.path.dirname(__file__), "")
-            model_file = 'src\\stable_baselines\\temp\\table_assignment_generic.mzn'
+            model_file = 'temp\\table_assignment_generic.mzn'
             model.add_file(model_file)
-           # model.add_file('src\\stable_baselines\\temp\\0_generic_preferences.dzn')
-            social_mapping_file = os.path.join("src\\stable_baselines\\temp\\json_experiment","social_mapping.json")
+           # model.add_file('temp\\0_generic_preferences.dzn')
+            social_mapping_file = os.path.join("temp\\json_experiment","social_mapping.json")
             social_mapping = read_social_mapping(social_mapping_file)
 
             for data_file in self.experiment.model_inst[1]:
-                data_file_path = "src\\stable_baselines\\temp\\"+ data_file
+                data_file_path = "temp\\"+ data_file
                 model.add_file(data_file_path, parse_data=True)
 
             solver = Solver.lookup(self.experiment.solver)
@@ -299,7 +299,7 @@ class GiniEnv(gym.Env):
         model = PPO.load(file_dir, env=env)
 
         obs = env.reset()
-        writer = SummaryWriter("src\\stable_baselines\\temp\\logs\\greedy_trained")
+        writer = SummaryWriter("temp\\logs\\greedy_trained")
         for step in range(100):
                 action, _ = model.predict(obs, deterministic=True)
                 obs, reward, done, info = env.step(action)
@@ -381,7 +381,7 @@ if __name__ == "__main__":
     create_database(database_name)
     print(f"Database '{database_name}' created successfully.")
 
-    filename =  'src\\stable_baselines\\temp\\json_experiment\\test.json'
+    filename =  'temp\\json_experiment\\test.json'
     experiments = parse_json(filename)
 
     #experiment_runner = ExperimentRunner(database_name)

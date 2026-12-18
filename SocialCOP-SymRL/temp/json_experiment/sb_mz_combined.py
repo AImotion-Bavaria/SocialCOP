@@ -12,9 +12,9 @@ from torch.utils.tensorboard import SummaryWriter
 from logging_tensorboard import TensorboardCallback
 from gymnasium.spaces import Dict, Box, Discrete
 
-models_dir = "src/stable_baselines/temp/models/trained_mz"
-file_dir = "src/stable_baselines/temp/models/trained_mz.zip"
-logdir = "src/stable_baselines/temp/logs"
+models_dir = "temp/models/trained_mz"
+file_dir = "temp/models/trained_mz.zip"
+logdir = "temp/logs"
 
 if not os.path.exists(models_dir):
     os.makedirs(models_dir)
@@ -67,8 +67,8 @@ class GiniEnv(gym.Env):
         self.action=action
 
 
-        simple_agents = Model("src/stable_baselines/temp/table_assignment_generic.mzn")
-        simple_agents.add_file("src/stable_baselines/temp/"+str(self.index%3)+"_"+self.start,parse_data=True)
+        simple_agents = Model("temp/table_assignment_generic.mzn")
+        simple_agents.add_file("temp/"+str(self.index%3)+"_"+self.start,parse_data=True)
         gecode = Solver.lookup(self.solver)
         #chuffed vergleich
         #agenten nach training permutieren --> experiment

@@ -203,7 +203,7 @@ class DetEnv:
         iterations (int): Number of iterations to run the test.
         experimentNo (int): Experiment number for logging.
         """
-        log_dir = f"src/stable_baselines/logs/deterministic_{experimentNo}_{method}"
+        log_dir = f"logs/deterministic_{experimentNo}_{method}"
         writer = SummaryWriter(log_dir)
         
         for s in range(iterations):

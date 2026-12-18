@@ -303,7 +303,7 @@ def objective(trial: optuna.Trial, method: str) -> float:
     N_EVAL_ENVS = 5
     N_EVAL_EPISODES = 10
 
-    models_dir = f"src/stable_baselines/agents/models/best_model_{method}"
+    models_dir = f"agents/models/best_model_{method}"
     if not os.path.exists(models_dir):
         os.makedirs(models_dir)
 
@@ -311,8 +311,8 @@ def objective(trial: optuna.Trial, method: str) -> float:
         "policy": "MultiInputPolicy",
     }
 
-    file_dir = f"src/stable_baselines/agents/models/best_model_{method}.zip"
-    logdir = f"src/stable_baselines/logs/{method}"
+    file_dir = f"agents/models/best_model_{method}.zip"
+    logdir = f"logs/{method}"
 
     env = DummyVecEnv([lambda: GiniEnv(grid_size=5, render_mode='console', start=[
         [[2, 2, 2], [3, 3, 1], [1, 1, 4], [1, 2, 3], [1, 1, 5]],

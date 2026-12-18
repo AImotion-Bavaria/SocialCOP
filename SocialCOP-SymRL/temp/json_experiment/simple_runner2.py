@@ -13,7 +13,7 @@ class SimpleRunner:
         self.model = []   # a list of functions applied before solving
         self.on_result = [] # a list of functions applied after seeing a result
         self.debug = True
-        self.debug_dir = "src\\stable_baselines\\temp\\json_experiment\\debug"
+        self.debug_dir = "temp\\json_experiment\\debug"
         self.social_mapping = social_mapping
         self.timeout = None
 

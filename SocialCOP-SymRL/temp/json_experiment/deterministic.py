@@ -105,18 +105,18 @@ class DetEnv:
         """
         self.action = action
         #index = np.argmax(action)
-        simple_agents = Model("src/stable_baselines/temp/table_assignment_generic.mzn")
+        simple_agents = Model("temp/table_assignment_generic.mzn")
     # Find the MiniZinc solver configuration for Gecode
         gecode = Solver.lookup("gecode")
 
-        simple_agents.add_file("src/stable_baselines/temp/"+str(self.index%3)+"_generic_preferences.dzn",parse_data=True)
+        simple_agents.add_file("temp/"+str(self.index%3)+"_generic_preferences.dzn",parse_data=True)
         # Create an Instance of the simple agents model for Gecode
 
         instance = Instance(gecode, simple_agents)
         weights = action
 
         with instance.branch() as inst:
-            #instance.add_file("src/stable_baselines/temp/generic_1_preferences.dzn", parse_data=True)
+            #instance.add_file("temp/generic_1_preferences.dzn", parse_data=True)
             #inst["m"] = m_python
             inst["weights"] = [int(weight) for weight in weights]
             print(f"... Solving with weights: {weights}")
@@ -182,7 +182,7 @@ class DetEnv:
         iterations (int): Number of iterations to run the test.
         experimentNo (int): Experiment number for logging.
         """
-        log_dir = f"src/stable_baselines/temp/logs/deterministic_{experimentNo}_{method}"
+        log_dir = f"temp/logs/deterministic_{experimentNo}_{method}"
         writer = SummaryWriter(log_dir)
 
         for s in range(iterations):

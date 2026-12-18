@@ -5,7 +5,8 @@
         "./SocialCOP-MiniZinc/src",
         "./SocialCOP-MiniZinc/src/runners",
         "./SocialCOP-MiniZinc/src/util",
-        "./SocialCOP-MiniZinc/src/stable_baselines"
+        "./SocialCOP-SymRL",
+        "./SocialCOP-SymRL/agents"
     ],
     "python.testing.unittestArgs": [
         "-v",
@@ -15,5 +16,7 @@
         "*_test.py"
     ],
     "python.testing.pytestEnabled": false,
-    "python.testing.unittestEnabled": true
+    "python.testing.unittestEnabled": true,
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda"
 }

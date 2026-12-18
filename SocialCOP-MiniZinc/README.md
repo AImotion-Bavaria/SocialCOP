@@ -100,7 +100,7 @@ Run experiment scripts from the MiniZinc project directory. The [RL entry point]
 reads [test.json](src/experiments/test.json). The [classic runner](src/experiments/experiment_runner.py)
 uses [test_classic.json](src/experiments/test_classic.json). RL scripts require additional
 packages including Stable-Baselines3, Gymnasium, Optuna and TensorBoard.
-The [agents](src/stable_baselines/agents/) share the MiniZinc models and runners.
+The former `src/stable_baselines` agents now live in [SocialCOP-SymRL](../SocialCOP-SymRL/).
 Training logs, local databases and checkpoints are excluded from the working tree
 of the merge commit. Historical outputs remain in commit `b5efab9`.
 

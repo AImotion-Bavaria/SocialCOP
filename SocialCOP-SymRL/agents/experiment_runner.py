@@ -16,9 +16,9 @@ def run_tests(steps, sub_dict):
         # Test loop for trained methods
         for method in sub_dict["test"]:
             for i in range(5):
-                models_dir = "./src/stable_baselines/models/"
-                file_dir = f"src/stable_baselines/models/best_model_{method['test_agent']}.zip"
-                logdir = f"src/stable_baselines/logs/trained_{j}_{method['test_agent']}_{i}"
+                models_dir = "./models/"
+                file_dir = f"models/best_model_{method['test_agent']}.zip"
+                logdir = f"logs/trained_{j}_{method['test_agent']}_{i}"
                 test(file_dir=file_dir, log_dir=logdir, method=method["test_agent"], iterations=method["iterations"], start=steps[j], models_dir=models_dir)
                 print("\n\n\n\n")
 
@@ -40,13 +40,13 @@ def training():
         [[3, 5, 4], [2, 1, 4], [1, 1, 5], [2, 5, 1], [1, 1, 3]]
     ]
 
-    sub_dict = get_substitution_dictionary(read_json_file(".\\src\\stable_baselines\\agents\\test.json"))
+    sub_dict = get_substitution_dictionary(read_json_file(".\\agents\\test.json"))
     for j in range(5):
         # Training loop
         for method in sub_dict["train"]:
             env = DummyVecEnv([lambda: TrainingEnv(grid_size=5, render_mode='console', start=steps[j], method=method["train_agent"])])
-            models_dir = f"src/stable_baselines/agents/models/test_trained_{method['train_agent']}"
-            logdir = "src/stable_baselines/logs/training_"
+            models_dir = f"agents/models/test_trained_{method['train_agent']}"
+            logdir = "logs/training_"
             train(method["train_agent"], log_dir=logdir, models_dir=models_dir, timesteps=method["iterations"])
 
 if __name__ == "__main__":
@@ -58,5 +58,5 @@ if __name__ == "__main__":
         [[3, 5, 4], [2, 1, 4], [1, 1, 5], [2, 5, 1], [1, 1, 3]]
     ]
 
-    sub_dict = get_substitution_dictionary(read_json_file(".\\src\\stable_baselines\\agents\\test.json"))
+    sub_dict = get_substitution_dictionary(read_json_file(".\\agents\\test.json"))
     run_tests(steps, sub_dict)
