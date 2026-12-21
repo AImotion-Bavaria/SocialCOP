@@ -3,6 +3,23 @@ from gymnasium import spaces
 import numpy as np
 
 class DoorBanditEnv(gym.Env):
+    """A one-step environment where the agent selects the door containing the prize.
+
+    Doors:  [0]  [1]  [2]  [3]  [4]
+            ---- ---- ---- ---- ----
+            | X| | X| |  | |  | |  |
+            ---- ---- ---- ---- ----
+            | 0| | 0| | 1| | 0| | 0|
+            ---- ---- ---- ---- ----
+
+    ignore_door_up_to=1 ignores doors 0 and 1. This can be used during training and testing
+    That way, we see if the policy generalizes. With a standard MLP, it doesn't
+    Prize_door in this example is door 2, so the observation is [0, 0, 1, 0, 0]
+
+    Action space: Discrete(num_doors) - the door to pick
+    Observation space: a binary array indicating the prize door (it has a one on it)
+    """
+
     def __init__(self, num_doors=5, ignore_door_up_to = 0):
         super(DoorBanditEnv, self).__init__()
         self.num_doors = num_doors
@@ -20,6 +37,12 @@ class DoorBanditEnv(gym.Env):
         return observation, {}  # In Gymnasium, reset returns (observation, info)
 
     def step(self, action):
+        '''
+        Step function for the DoorBanditEnv environment.
+        The agent selects a door, and the environment returns the reward based on whether the selected door
+        contains the prize.
+        Always done after one step
+        '''
         assert self.action_space.contains(action), "Invalid action"
         if action == self.prize_door:
             reward = 100
